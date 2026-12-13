@@ -78,6 +78,10 @@ export function Landing({ resume = false }: { resume?: boolean }) {
               Cách hoạt động
             </button>
           </div>
+          <p style={{ fontSize: 14 }}>
+            Không cần tài khoản. Lựa chọn chỉ lưu trong tab này đến khi bạn kết
+            thúc phiên. Gợi ý không dự đoán khả năng trúng tuyển.
+          </p>
         </div>
         <div className="min-w-0">
           <article className="chart">

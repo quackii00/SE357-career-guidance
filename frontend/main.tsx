@@ -41,18 +41,33 @@ const options = (r: Row) => (
     {r.name} ({r.id})
   </option>
 );
-const blank = { m: [] as string[], s: [] as string[], version: 0, sent: false };
+const blank = {
+  sessionId: "",
+  m: [] as string[],
+  s: [] as string[],
+  version: 0,
+  sent: false,
+};
 function App() {
   const [page, setPage] = useState(location.hash.slice(1) || "home");
   const [db, setDb] = useState<Catalog>(() => get("catalog", seed()));
   const [version, setVersion] = useState(Number(sessionStorage.version || 1));
-  const [profile, setProfile] = useState<typeof blank>(() =>
-    get("profile", blank),
-  );
+  const [profile, setProfile] = useState<typeof blank>(() => ({
+    ...blank,
+    ...get("profile", blank),
+  }));
   const [admin, setAdmin] = useState(""),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
-  const [feedback, setFeedback] = useState<Row[]>(() => get("comments", []));
+  const [feedback, setFeedback] = useState<Row[]>(() =>
+    get("comments", []).filter(
+      (r: Row) => Date.now() - Number(r.time) < 90 * 86400000,
+    ),
+  );
+  useEffect(() => {
+    put("comments", feedback);
+  }, [feedback]);
+  const [review, setReview] = useState("");
   const [region, zone] = useState(""),
     [fee, budget] = useState("");
   const [from, start] = useState(""),
@@ -68,6 +83,7 @@ function App() {
   };
   useEffect(() => {
     const change = () => {
+      setReview("");
       setPage(location.hash.slice(1) || "home");
       say("");
 
@@ -370,6 +386,10 @@ function App() {
         <>
           <small>01 / 02 &nbsp; HỒ SƠ TƯ VẤN</small>
           <h1>Điều gì khiến bạn hứng thú?</h1>
+          <p>
+            Không cần đăng nhập. Lựa chọn chỉ lưu trong tab này và được xóa khi
+            bạn kết thúc phiên. Kết quả chỉ để tham khảo.
+          </p>
           <p>Chọn ít nhất một mục trong mỗi nhóm. Bạn có thể chọn nhiều mục.</p>
           <section className="card">
             <h2>
@@ -384,7 +404,13 @@ function App() {
           <button
             onClick={() => {
               if (!m.length || !s.length) return say(msg[2]);
-              save({ ...profile, m, s, version });
+              save({
+                ...profile,
+                sessionId: profile.sessionId || crypto.randomUUID(),
+                m,
+                s,
+                version,
+              });
               zone("");
               budget("");
               go("results");
@@ -500,11 +526,16 @@ function App() {
               className="card"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (get("profile", blank).sent) return say(msg[8]);
+                if (
+                  get("profile", blank).sent ||
+                  feedback.some((row) => row.sessionId === profile.sessionId)
+                )
+                  return say(msg[8]);
                 const data = new FormData(e.currentTarget),
                   items = [
                     {
                       day: today(),
+                      sessionId: profile.sessionId,
                       time: String(Date.now()),
                       rating: String(data.get("rating")),
                       note: data.get("note") ? "hidden" : "",
@@ -519,16 +550,23 @@ function App() {
               <h2>Gợi ý có giúp ích cho bạn?</h2>
               <label>
                 Đánh giá
-                <select name="rating" required>
+                <select
+                  name="rating"
+                  required
+                  value={review}
+                  onChange={(e) => setReview(e.target.value)}
+                >
                   <option value="">Chọn đánh giá</option>
                   <option>Hữu ích</option>
                   <option>Chưa hữu ích</option>
                 </select>
               </label>
-              <label>
-                Góp ý tùy chọn · Không nhập thông tin cá nhân
-                <textarea name="note" maxLength={500} />
-              </label>
+              {review && (
+                <label>
+                  Góp ý tùy chọn · Không nhập thông tin cá nhân
+                  <textarea name="note" maxLength={500} />
+                </label>
+              )}
               <p>{msg[8]} Bản demo chỉ lưu đánh giá và ẩn nội dung góp ý.</p>
               <button>Gửi phản hồi</button>
             </form>
