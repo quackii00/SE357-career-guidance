@@ -1,3 +1,4 @@
+import { PasswordForm } from "./PasswordForm";
 import { Dashboard } from "./Dashboard";
 import "./guide.css";
 import {
@@ -198,36 +199,21 @@ function App() {
     matched(db, r.id, "subjects").length && matched(db, r.id, "hobbies").length;
   const majors = db.majors.filter(active),
     missing = majors.filter((r) => !complete(r));
-  function credentials(login: boolean) {
+  function loginForm() {
     return (
       <form
         className="card narrow"
         onSubmit={async (e) => {
           e.preventDefault();
-          const f = new FormData(e.currentTarget),
-            v = (k: string) => String(f.get(k)),
-            email = v("email"),
-            pwd = v("pwd"),
-            next = v("next");
+          const data = new FormData(e.currentTarget),
+            email = String(data.get("email"));
           wait(true);
           say("");
           try {
-            if (login) {
-              if (await auth.login(email, pwd)) {
-                setAdmin(email);
-                go("admin/dashboard");
-              } else say(msg[9]);
-            } else if (
-              next !== v("repeat") ||
-              next === pwd ||
-              next.length < 12 ||
-              !(await auth.change(admin, pwd, next))
-            )
-              say(msg[14]);
-            else {
-              await logout();
-              alert("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
-            }
+            if (await auth.login(email, String(data.get("pwd")))) {
+              setAdmin(email);
+              go("admin/dashboard");
+            } else say(msg[9]);
           } catch {
             say(msg[5]);
           } finally {
@@ -236,37 +222,27 @@ function App() {
         }}
       >
         <ShieldCheck />
-        <h2>{login ? "Đăng nhập quản trị" : "Đổi mật khẩu"}</h2>
-        {login && (
-          <label>
-            Email
-            <input name="email" type="email" required />
-          </label>
-        )}
+        <h2>Đăng nhập quản trị</h2>
         <label>
-          Mật khẩu hiện tại
-          <input type="password" name="pwd" required />
+          Email
+          <input name="email" autoComplete="username" type="email" required />
         </label>
-        {!login && (
-          <>
-            <label>
-              Mật khẩu mới (ít nhất 12 ký tự)
-              <input type="password" name="next" required />
-            </label>
-            <label>
-              Nhập lại mật khẩu
-              <input type="password" name="repeat" required />
-            </label>
-          </>
+        <label>
+          Mật khẩu
+          <input
+            type="password"
+            autoComplete="current-password"
+            name="pwd"
+            required
+          />
+        </label>
+        <button disabled={busy}>{busy ? "Đang xử lý…" : "Đăng nhập"}</button>
+        {!client && !sessionStorage.demoHash && (
+          <p>Demo · admin@example.test / LaBanDemo2026!</p>
         )}
-        <button disabled={busy}>
-          {busy ? "Đang xử lý…" : login ? "Đăng nhập" : "Đổi mật khẩu"}
-        </button>
-        {login && !client && <p>Demo · admin@example.test / LaBanDemo2026!</p>}
       </form>
     );
   }
-
   function panel() {
     if (!admin)
       return (
@@ -284,7 +260,7 @@ function App() {
               <a href="#choose">bắt đầu tư vấn</a> ngay.
             </article>
           </div>
-          {credentials(true)}
+          {loginForm()}
         </div>
       );
     const sections = Object.entries({
@@ -322,8 +298,10 @@ function App() {
           <button onClick={logout}>Đăng xuất</button>
         </nav>
         <div className="min-w-0">
-          {tab !== "dashboard" && <small>Dữ liệu mẫu v{version}</small>}
-          {tab !== "dashboard" && !!missing.length && (
+          {tab !== "dashboard" && tab !== "password" && (
+            <small>Dữ liệu mẫu v{version}</small>
+          )}
+          {tab !== "dashboard" && tab !== "password" && !!missing.length && (
             <p role="alert">
               {msg[12]} {missing.map((r) => r.name).join(", ")}
             </p>
@@ -342,7 +320,13 @@ function App() {
               }}
             />
           ) : tab === "password" ? (
-            credentials(false)
+            <PasswordForm
+              email={admin}
+              done={async () => {
+                await logout();
+                alert("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+              }}
+            />
           ) : tab === "feedback" ? (
             <>
               <h1>Phản hồi</h1>
