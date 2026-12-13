@@ -68,6 +68,7 @@ function App() {
     put("comments", feedback);
   }, [feedback]);
   const [review, setReview] = useState("");
+  const [minimum, setMinimum] = useState("");
   const [region, zone] = useState(""),
     [fee, budget] = useState("");
   const [from, start] = useState(""),
@@ -110,6 +111,8 @@ function App() {
   }, [admin]);
   useEffect(() => {
     if (page === "choose") {
+      if (!profile.sessionId)
+        save({ ...profile, sessionId: crypto.randomUUID() });
       M(
         profile.m.filter((id) =>
           db.subjects.some((r) => active(r) && r.id === id),
@@ -148,7 +151,7 @@ function App() {
       {!db[group].some(active) && "Không có lựa chọn khả dụng"}
     </div>
   );
-  const results = rank(db, profile.m, profile.s, region, fee);
+  const results = rank(db, profile.m, profile.s, region, fee, minimum);
   const logout = async () => {
     setAdmin("");
     go("admin");
@@ -413,6 +416,7 @@ function App() {
               });
               zone("");
               budget("");
+              setMinimum("");
               go("results");
             }}
           >
@@ -447,7 +451,20 @@ function App() {
               </select>
             </label>
             <label>
-              Học phí tối đa (triệu đồng/năm)
+              Học phí từ (triệu đồng/năm)
+              <input
+                type="number"
+                min="0"
+                step="any"
+                placeholder="0"
+                value={minimum}
+                onChange={(e) =>
+                  setMinimum(+e.target.value < 0 ? "" : e.target.value)
+                }
+              />
+            </label>
+            <label>
+              Đến (triệu đồng/năm)
               <input
                 type="number"
                 min="0"
@@ -464,13 +481,18 @@ function App() {
               onClick={() => {
                 zone("");
                 budget("");
+                setMinimum("");
               }}
             >
               Bỏ lọc
             </button>
             <a href="#choose">Sửa tiêu chí</a>
           </div>
-          {!results.length && <p>{msg[4]}</p>}
+          {fee && +minimum > +fee ? (
+            <p role="alert">Mức tối thiểu phải nhỏ hơn hoặc bằng mức tối đa.</p>
+          ) : (
+            !results.length && <p>{msg[4]}</p>
+          )}
           {results.map(({ major: r, x, y, score, programs }, i) => (
             <article key={r.id}>
               <strong>{score.toFixed(2)}%</strong>
@@ -596,6 +618,7 @@ function App() {
                 M([]);
                 S([]);
                 budget("");
+                setMinimum("");
                 zone("");
                 go("home");
               }

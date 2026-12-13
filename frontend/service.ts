@@ -101,6 +101,7 @@ export function rank(
   s: string[],
   region = "",
   fee = "",
+  minimum = "",
 ) {
   if (!m.length || !s.length) return [];
   return db.majors
@@ -124,9 +125,10 @@ export function rank(
               t.id === p.school &&
               (!region || region === t.region),
           ) &&
-          (!fee || (p.fee && +p.fee <= +fee)),
+          (!fee || (p.fee && +p.fee <= +fee)) &&
+          (!minimum || (p.fee && +p.fee >= +minimum)),
       );
-      return score >= 50 && (!(region || fee) || programs.length)
+      return score >= 50 && (!(region || fee || minimum) || programs.length)
         ? [{ major, x, y, score, programs }]
         : [];
     })

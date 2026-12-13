@@ -52,3 +52,19 @@ test("BR-22: incomplete mappings cannot be recommended", () => {
   db.links = db.links.filter((l) => !l.criterion.startsWith("S"));
   assert.deepEqual(rank(db, ["M0"], ["S0"]), []);
 });
+
+test("FR-11: inclusive fee range excludes unknown tuition", () => {
+  const db = seed();
+  db.majors = db.majors.slice(0, 1);
+  const find = () => rank(db, ["M0"], ["S0"], "", "20", "16");
+  for (const [fee, count] of [
+    ["", 0],
+    ["15", 0],
+    ["16", 1],
+    ["20", 1],
+    ["21", 0],
+  ]) {
+    db.programs[0].fee = fee;
+    assert.equal(find().length, count);
+  }
+});
