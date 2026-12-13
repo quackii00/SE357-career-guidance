@@ -107,3 +107,33 @@ textarea {
     display: none;
   }
 }
+
+.workflow > button + a,
+.workflow > button + button {
+  margin-left: 16px;
+}
+@media (max-width: 480px) {
+  header .wrap {
+    gap: 6px;
+  }
+  header .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  header .ghost,
+  header .btn,
+  header button.light {
+    font-size: 13px;
+    padding: 6px;
+  }
+  header .brand i {
+    height: 36px;
+    width: 36px;
+  }
+  .workflow > small:first-child {
+    font-size: 13px;
+  }
+  .workflow .card h2 {
+    font-size: 21px;
+  }
+}
