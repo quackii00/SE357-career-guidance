@@ -14,7 +14,7 @@ npm run dev -- --host 127.0.0.1 --port 5190 --strictPort
 
 - [Tư vấn](http://127.0.0.1:5190/) dành cho học sinh, phụ huynh và giáo viên. Thử chọn Toán và Công nghệ, mở chi tiết ngành, lọc theo học phí rồi gửi đánh giá.
 - [Quản trị](http://127.0.0.1:5190/#admin) dùng tài khoản mẫu `admin@example.test` và mật khẩu `LaBanDemo2026!` khi không cấu hình Supabase. Sau khi sửa danh mục, mở lại kết quả để kiểm tra cảnh báo thay đổi phiên bản.
-- Dữ liệu minh họa chỉ tồn tại trong tab. Kết thúc tư vấn xóa lựa chọn và kết quả. Bản demo lưu đánh giá cùng dấu có góp ý và bỏ nội dung nhập tự do để tránh lộ thông tin cá nhân.
+- Dữ liệu minh họa chỉ tồn tại trong tab. Kết thúc tư vấn xóa lựa chọn và kết quả. Bản demo lưu đánh giá và góp ý riêng trong tab, không ghi mã phiên vào phản hồi. Bộ lọc che một số dạng thông tin liên hệ phổ biến, có thể bỏ sót thông tin nhận dạng. Chỉ dùng dữ liệu giả khi thử.
 
 ## Đối chiếu chức năng
 

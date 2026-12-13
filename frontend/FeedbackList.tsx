@@ -81,13 +81,7 @@ export function FeedbackList({
                     })}
                   </time>
                 </div>
-                <p>
-                  {(demo
-                    ? r.example
-                    : r.note
-                      ? "Đã ẩn góp ý để bảo vệ thông tin cá nhân"
-                      : "") || "Không có góp ý"}
-                </p>
+                <p>{(demo ? r.example : r.comment) || "Không có góp ý"}</p>
               </li>
             );
           })}

@@ -74,7 +74,9 @@ try {
   await click("Bỏ lọc");
   assert.equal(await p.locator("textarea").count(), 0);
   await p.locator("[name=rating]").selectOption({ label: "Hữu ích" });
-  await p.locator("textarea").fill("Gợi ý rõ ràng");
+  await p
+    .locator("textarea")
+    .fill("Gợi ý rõ ràng. demo@example.test 0901234567");
   await click("Gửi phản hồi");
   await p.getByText("Phản hồi đã được ghi nhận.").waitFor();
   await p.setViewportSize({ width: 1440, height: 900 });
@@ -114,6 +116,11 @@ try {
   assert.equal(await p.locator(".vote-total b").textContent(), "9");
   await click("Xem chi tiết");
   await fit("feedback");
+  await p
+    .getByText("Gợi ý rõ ràng. [đã ẩn] [đã ẩn]", { exact: true })
+    .waitFor();
+  const stored = await p.evaluate(() => sessionStorage.comments);
+  assert(!/sessionId|demo@example|0901234567/.test(stored));
   assert.equal(await p.locator(".feedback-list li").count(), 9);
   assert.equal(await p.locator(".feedback-list li .badge").count(), 8);
   await p
@@ -138,6 +145,14 @@ try {
   await click("Kết thúc phiên");
   await p.getByText("Bắt đầu tư vấn").waitFor();
   assert.equal(await p.evaluate(() => sessionStorage.getItem("profile")), null);
+  assert(
+    await p.evaluate(
+      () =>
+        !["profile", "consultDraft", "consultFilters"].some((key) =>
+          sessionStorage.getItem(key),
+        ) && JSON.parse(sessionStorage.comments).length === 1,
+    ),
+  );
   await click("Quản trị");
   await click("Mật khẩu");
   await fit("password");

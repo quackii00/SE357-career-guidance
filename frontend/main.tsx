@@ -1,3 +1,4 @@
+import { readFeedback, recordFeedback } from "./feedbackStorage";
 import { FeedbackList, sampleFeedback } from "./FeedbackList";
 import { PasswordForm } from "./PasswordForm";
 import { Dashboard } from "./Dashboard";
@@ -69,14 +70,7 @@ function App() {
   const [admin, setAdmin] = useState(""),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
-  const [feedback, setFeedback] = useState<Row[]>(() =>
-    get("comments", []).filter(
-      (r: Row) => Date.now() - Number(r.time) < 90 * 86400000,
-    ),
-  );
-  useEffect(() => {
-    put("comments", feedback);
-  }, [feedback]);
+  const [feedback, setFeedback] = useState<Row[]>(readFeedback);
   const [review, setReview] = useState("");
   const filters = get("consultFilters", {});
   const [minimum, setMinimum] = useState<string>(filters.minimum ?? "");
@@ -637,25 +631,32 @@ function App() {
               className="card"
               onSubmit={(e) => {
                 e.preventDefault();
+                const current = get("profile", blank);
                 if (
-                  get("profile", blank).sent ||
-                  feedback.some((row) => row.sessionId === profile.sessionId)
+                  !current.sessionId ||
+                  current.sessionId !== profile.sessionId ||
+                  current.sent
                 )
                   return say(msg[8]);
-                const data = new FormData(e.currentTarget),
-                  items = [
-                    {
-                      day: today(),
-                      sessionId: profile.sessionId,
-                      time: String(Date.now()),
-                      rating: String(data.get("rating")),
-                      note: data.get("note") ? "hidden" : "",
-                    },
-                    ...feedback,
-                  ];
-                put("comments", items);
-                setFeedback(items);
-                save({ ...profile, sent: true });
+                const data = new FormData(e.currentTarget);
+                const marked = { ...profile, sent: true };
+                try {
+                  put("profile", marked);
+                  const items = recordFeedback(
+                    String(data.get("rating")),
+                    String(data.get("note") ?? ""),
+                  );
+                  setFeedback(items);
+                  setProfile(marked);
+                  say("");
+                } catch {
+                  try {
+                    put("profile", profile);
+                  } catch {
+                    /* Storage can be unavailable. */
+                  }
+                  say(msg[5]);
+                }
               }}
             >
               <h2>Gợi ý có giúp ích cho bạn?</h2>
@@ -678,7 +679,10 @@ function App() {
                   <textarea name="note" maxLength={500} />
                 </label>
               )}
-              <p>{msg[8]} Bản demo chỉ lưu đánh giá và ẩn nội dung góp ý.</p>
+              <p>
+                {msg[8]} Bản demo lưu góp ý trong tab này. Vui lòng không nhập
+                tên hoặc thông tin liên hệ.
+              </p>
               <button>Gửi phản hồi</button>
             </form>
           )}
