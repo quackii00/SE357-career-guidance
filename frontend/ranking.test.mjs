@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+
+const server = await createServer({
+  server: { middlewareMode: true, hmr: false },
+  appType: "custom",
+});
+const { rank, seed } = await server.ssrLoadModule("/service.ts");
+await server.close();
+
+test("BR-02 to BR-10: ties, threshold, exact percentages and top five", () => {
+  const db = seed();
+  const results = rank(db, ["M0"], ["S0"]);
+  assert.equal(results.length, 5);
+  assert.equal(results[0].score, 100);
+  for (const [i, current] of results.entries()) {
+    assert(current.score >= 50);
+    if (!i) continue;
+    const prev = results[i - 1];
+    assert(prev.score >= current.score);
+    if (prev.score === current.score) {
+      assert(prev.x.length >= current.x.length);
+      if (prev.x.length === current.x.length)
+        assert(prev.major.id < current.major.id);
+    }
+  }
+  const scores = rank(db, ["M0", "M1"], ["S0", "S1"]);
+  assert.equal(scores.find((r) => r.major.id === "7460108").score, 75);
+});
+test("BR-17: region and budget must match the same program", () => {
+  const db = seed();
+  db.majors = db.majors.slice(0, 1);
+  const p = db.programs[0];
+  db.programs = [
+    { ...p, fee: "42" },
+    { ...p, id: "other", school: "T1", fee: "10" },
+  ];
+  assert.deepEqual(rank(db, ["M0"], ["S0"], "Bắc", "20"), []);
+  assert.equal(rank(db, ["M0"], ["S0"], "Bắc", "42")[0].programs.length, 1);
+});
+test("BR-07: apply filters before the top five cutoff", () => {
+  const db = seed();
+  const before = rank(db, ["M0"], ["S0"]);
+  const ids = new Set(before.map((r) => r.major.id));
+  for (const p of db.programs) p.fee = ids.has(p.major) ? "40" : "10";
+  const after = rank(db, ["M0"], ["S0"], "", "20");
+  assert(after.length > 0 && after.every((r) => !ids.has(r.major.id)));
+});
+test("BR-22: incomplete mappings cannot be recommended", () => {
+  const db = seed();
+  db.links = db.links.filter((l) => !l.criterion.startsWith("S"));
+  assert.deepEqual(rank(db, ["M0"], ["S0"]), []);
+});
