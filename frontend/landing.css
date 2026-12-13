@@ -1,0 +1,143 @@
+.hero,
+.stats,
+.band {
+  padding-block: 64px;
+}
+.hero h1 {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.15;
+  margin: 0;
+}
+.hero h1 span {
+  background: linear-gradient(
+    transparent 62%,
+    var(--color-sun) 62% 92%,
+    transparent 92%
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hero > div:first-child p {
+  font-size: 19px;
+  margin: 24px 0;
+  max-width: 490px;
+}
+.sticker {
+  display: inline-block;
+  width: fit-content;
+  background: var(--color-pink);
+  border: var(--stroke);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
+  transform: rotate(-2deg);
+  margin: 0 0 14px 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 5px 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.chart {
+  border-radius: var(--radius-xl);
+  padding: 28px;
+}
+.chart h2 {
+  margin: 0;
+}
+.chart p {
+  font-size: 14px;
+}
+.bar {
+  border: var(--thin);
+  height: 22px;
+}
+.bar div {
+  height: 100%;
+}
+.bar div:not([style*="100%"]) {
+  border-right: var(--thin);
+}
+.pair article:first-child,
+.tiles article:nth-child(3) {
+  background: var(--color-sky);
+}
+.pair article:last-child,
+.tiles article:nth-child(2) {
+  background: var(--color-blush);
+}
+.stats strong,
+.pair strong {
+  display: block;
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.strip {
+  background: var(--color-cream);
+  padding: 24px 0;
+  border-top: var(--stroke);
+  font: 800 20px var(--font-display);
+}
+.band {
+  background: var(--color-butter);
+  border-block: var(--stroke);
+}
+.band h2,
+.cta h2 {
+  font-size: clamp(30px, 3.5vw, 46px);
+  margin-bottom: 32px;
+}
+.tiles article:first-child {
+  background: var(--color-butter);
+}
+.tiles article:nth-child(4) {
+  background: var(--color-mint);
+}
+.tiles i {
+  margin-bottom: 16px;
+}
+.band details {
+  border-bottom: var(--thin);
+  padding: 18px 0;
+}
+.band summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.band summary:after {
+  content: "+";
+}
+.band details[open] summary:after {
+  content: "−";
+}
+.cta {
+  background: var(--color-blue);
+  padding: 56px 20px;
+  border: var(--stroke);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  margin-block: 64px;
+}
+@media (max-width: 767px) {
+  .hero,
+  .band,
+  .stats,
+  .cta {
+    padding-block: 40px;
+  }
+  .chart {
+    padding: 18px;
+  }
+  .strip .wrap {
+    justify-content: center;
+  }
+  .strip {
+    font-size: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 11vw, 60px);
+  }
+  .hero > div:first-child p {
+    font-size: 17px;
+  }
+}

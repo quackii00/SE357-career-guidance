@@ -1,3 +1,4 @@
+import { Landing } from "./Landing";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Layout } from "./Layout";
@@ -9,6 +10,19 @@ function App() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const admin = route.startsWith("#admin");
+  if (!admin && route !== "#choose")
+    return (
+      <Layout
+        admin={false}
+        tools={
+          <a className="btn" href="#choose">
+            Tư vấn ngay
+          </a>
+        }
+      >
+        <Landing />
+      </Layout>
+    );
   return (
     <Layout admin={admin}>
       <div className="wrap">
