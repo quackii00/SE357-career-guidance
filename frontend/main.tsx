@@ -68,6 +68,7 @@ function App() {
     ...blank,
     ...get("profile", blank),
   }));
+  const [logoutError, setLogoutError] = useState("");
   const [admin, setAdmin] = useState(""),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
@@ -114,7 +115,13 @@ function App() {
       const id = setTimeout(() => {
         setAdmin("");
         say(msg[10]);
-        void auth.logout();
+        void auth
+          .logout()
+          .catch(() =>
+            setLogoutError(
+              "Phiên quản trị đã khóa nhưng chưa thể xác nhận thu hồi trên máy chủ.",
+            ),
+          );
       }, 1800000);
       return () => clearTimeout(id);
     }
@@ -169,11 +176,23 @@ function App() {
     </div>
   );
   const results = rank(db, profile.m, profile.s, region, fee, minimum);
-  const logout = async () => {
+  async function logout(changed = false) {
     setAdmin("");
     go("admin");
-    await auth.logout();
-  };
+    wait(true);
+    try {
+      await auth.logout();
+      setLogoutError("");
+      if (changed) alert("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+    } catch {
+      setLogoutError(
+        (changed ? "Mật khẩu đã đổi. " : "") +
+          "Chưa thể xác nhận thu hồi phiên trên máy chủ. Hãy kiểm tra kết nối và thử lại.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   const dateFilter = (
     <div className="row">
       <label>
@@ -255,6 +274,15 @@ function App() {
     );
   }
   function panel() {
+    if (logoutError)
+      return (
+        <section className="card">
+          <p role="alert">{logoutError}</p>
+          <button disabled={busy} onClick={() => void logout()}>
+            Thử đăng xuất lại
+          </button>
+        </section>
+      );
     if (!admin)
       return (
         <div className="signin">
@@ -306,7 +334,9 @@ function App() {
               {name}
             </a>
           ))}
-          <button onClick={logout}>Đăng xuất</button>
+          <button disabled={busy} onClick={() => void logout()}>
+            Đăng xuất
+          </button>
         </nav>
         <div className="min-w-0">
           {tab !== "dashboard" && tab !== "password" && (
@@ -331,13 +361,7 @@ function App() {
               }}
             />
           ) : tab === "password" ? (
-            <PasswordForm
-              email={admin}
-              done={async () => {
-                await logout();
-                alert("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
-              }}
-            />
+            <PasswordForm email={admin} done={() => logout(true)} />
           ) : tab === "feedback" ? (
             <FeedbackList
               list={list}

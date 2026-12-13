@@ -6,7 +6,8 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
 });
-const { rank, seed, programKey } = await server.ssrLoadModule("/service.ts");
+const { rank, seed, programKey, createAuth } =
+  await server.ssrLoadModule("/service.ts");
 await server.close();
 
 test("BR-02 to BR-10: ties, threshold, exact percentages and top five", () => {
@@ -85,4 +86,35 @@ test("UC-14: admission program identity uses school, major, code and year", () =
       year: "02026",
     }),
   );
+});
+test("UC-11: propagate both SDK and network sign-out failures", async () => {
+  const failure = new Error("offline");
+  for (const signOut of [
+    async () => ({ error: failure }),
+    async () => {
+      throw failure;
+    },
+  ]) {
+    await assert.rejects(createAuth({ auth: { signOut } }).logout(), failure);
+  }
+  await createAuth({
+    auth: { signOut: async () => ({ error: null }) },
+  }).logout();
+});
+test("UC-20: incorrect current password does not revoke an existing admin session", async () => {
+  let calls = 0;
+  const api = createAuth({
+    auth: {
+      signInWithPassword: async () => ({ error: new Error("incorrect") }),
+      signOut: async () => {
+        calls++;
+        return { error: null };
+      },
+    },
+  });
+  assert.equal(
+    await api.change("admin@example.test", "bad", "newPassword!"),
+    false,
+  );
+  assert.equal(calls, 0);
 });
