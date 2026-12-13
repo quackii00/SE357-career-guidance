@@ -1,0 +1,85 @@
+.feedback-filters,
+.feedback-list li > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.feedback-filters {
+  align-items: end;
+  padding: 14px 16px;
+  background: var(--color-sky);
+  border: var(--stroke);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+.feedback-filters .row {
+  display: contents;
+}
+.feedback-filters label {
+  margin: 0;
+  font-size: 14px;
+  min-width: 0;
+}
+.feedback-filters :is(input, select, button) {
+  margin-bottom: 0;
+  height: 42px;
+  padding-block: 5px;
+  font-size: 14px;
+}
+.feedback-list ul {
+  background: white;
+  border: var(--stroke);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.feedback-list li {
+  padding: 14px 18px;
+}
+.feedback-list li + li {
+  border-top: var(--thin);
+}
+.feedback-list li b {
+  font-size: 14px;
+  border: var(--thin);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-blush);
+}
+.feedback-list li b[data-helpful="true"] {
+  background: var(--color-mint);
+}
+.feedback-list time {
+  font-size: 14px;
+  margin-left: auto;
+}
+.feedback-list li p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .feedback-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px;
+  }
+  .feedback-filters :is(input, select) {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 13px;
+  }
+  .feedback-filters select {
+    background-image: none;
+    appearance: auto;
+  }
+  .feedback-list time {
+    margin: 0;
+  }
+  .feedback-list li > div {
+    gap: 6px;
+  }
+  .feedback-list li {
+    padding: 12px;
+  }
+}

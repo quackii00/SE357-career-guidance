@@ -1,3 +1,4 @@
+import { FeedbackList, sampleFeedback } from "./FeedbackList";
 import { PasswordForm } from "./PasswordForm";
 import { Dashboard } from "./Dashboard";
 import "./guide.css";
@@ -189,12 +190,15 @@ function App() {
       </label>
     </div>
   );
-  const period = feedback.filter(
-    (r) =>
-      (!from || r.day >= from) &&
-      (!to || r.day <= to) &&
-      Date.now() - Number(r.time) < 90 * 86400000,
-  );
+  const [samples] = useState<Row[]>(() => (client ? [] : sampleFeedback()));
+  const period = [...feedback, ...samples]
+    .sort((a, b) => Number(b.time) - Number(a.time))
+    .filter(
+      (r) =>
+        (!from || r.day >= from) &&
+        (!to || r.day <= to) &&
+        Date.now() - Number(r.time) < 90 * 86400000,
+    );
   const complete = (r: Row) =>
     matched(db, r.id, "subjects").length && matched(db, r.id, "hobbies").length;
   const majors = db.majors.filter(active),
@@ -328,34 +332,18 @@ function App() {
               }}
             />
           ) : tab === "feedback" ? (
-            <>
-              <h1>Phản hồi</h1>
-              {dateFilter}
-              <select
-                aria-label="Đánh giá"
-                value={rating}
-                onChange={(e) => rate(e.target.value)}
-              >
-                <option value="">Mọi đánh giá</option>
-                <option>Hữu ích</option>
-                <option>Chưa hữu ích</option>
-              </select>
-              {list.length ? (
-                list.map((r) => (
-                  <article key={r.time}>
-                    <b>{r.rating}</b> ·{" "}
-                    {new Date(+r.time).toLocaleString("vi-VN")}
-                    <p>
-                      {r.note
-                        ? "Đã ẩn góp ý để bảo vệ thông tin cá nhân"
-                        : "Không có góp ý"}
-                    </p>
-                  </article>
-                ))
-              ) : (
-                <p>{msg[13]}</p>
-              )}
-            </>
+            <FeedbackList
+              list={list}
+              dates={dateFilter}
+              samples={samples}
+              rating={rating}
+              rate={rate}
+              reset={() => {
+                start("");
+                end("");
+                rate("");
+              }}
+            />
           ) : (
             <>
               <Dashboard
