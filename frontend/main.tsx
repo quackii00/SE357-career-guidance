@@ -1,3 +1,4 @@
+import { CatalogEditor } from "./CatalogEditor";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Layout } from "./Layout";
@@ -266,7 +267,7 @@ function App() {
         <nav>
           {Object.entries({
             dashboard: ["Tổng quan"],
-
+            ...groups,
             feedback: ["Phản hồi"],
             password: ["Mật khẩu"],
           }).map(([k, [name]]) => (
@@ -287,7 +288,20 @@ function App() {
               {msg[12]} {missing.map((r) => r.name).join(", ")}
             </p>
           )}
-          {tab === "password" ? (
+          {Object.hasOwn(groups, tab) ? (
+            <CatalogEditor
+              key={tab}
+              tab={tab}
+              db={db}
+              say={say}
+              onSave={(next) => {
+                put("catalog", next);
+                setDb(next);
+                setVersion(version + 1);
+                put("version", version + 1);
+              }}
+            />
+          ) : tab === "password" ? (
             credentials(false)
           ) : tab === "feedback" ? (
             <>
