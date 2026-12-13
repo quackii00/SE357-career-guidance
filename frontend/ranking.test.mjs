@@ -6,7 +6,7 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
 });
-const { rank, seed } = await server.ssrLoadModule("/service.ts");
+const { rank, seed, programKey } = await server.ssrLoadModule("/service.ts");
 await server.close();
 
 test("BR-02 to BR-10: ties, threshold, exact percentages and top five", () => {
@@ -67,4 +67,22 @@ test("FR-11: inclusive fee range excludes unknown tuition", () => {
     db.programs[0].fee = fee;
     assert.equal(find().length, count);
   }
+});
+test("UC-14: admission program identity uses school, major, code and year", () => {
+  const p = seed().programs[0];
+  for (const field of ["school", "major", "id", "year"])
+    assert.notEqual(
+      programKey(p),
+      programKey({ ...p, [field]: field === "year" ? "2027" : "other" }),
+    );
+  assert.equal(
+    programKey(p),
+    programKey({
+      ...p,
+      fee: "100",
+      name: "Đổi tên",
+      id: p.id.toLowerCase(),
+      year: "02026",
+    }),
+  );
 });

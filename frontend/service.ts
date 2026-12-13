@@ -177,3 +177,11 @@ async function digest(v: string) {
     ),
   );
 }
+export function programKey(p: Row) {
+  return JSON.stringify([
+    p.school,
+    p.major,
+    p.id.trim().toLowerCase(),
+    Number(p.year),
+  ]);
+}

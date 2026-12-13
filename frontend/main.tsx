@@ -1,3 +1,4 @@
+import { programKey } from "./service";
 import { readFeedback, recordFeedback } from "./feedbackStorage";
 import { FeedbackList, sampleFeedback } from "./FeedbackList";
 import { PasswordForm } from "./PasswordForm";
@@ -595,7 +596,7 @@ function App() {
                       programs.map((p) => {
                         const t = db.schools.find((t) => t.id === p.school)!;
                         return (
-                          <section key={p.id}>
+                          <section key={programKey(p)}>
                             <b>
                               {t.name} · Miền {t.region}
                             </b>

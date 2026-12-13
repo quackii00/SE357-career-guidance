@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type Row, type Catalog, active, today } from "./service";
+import { type Row, type Catalog, active, today, programKey } from "./service";
 import schema from "./schema.json";
 import msg from "./messages.json";
 const groups: Record<string, string[]> = schema.groups,
@@ -28,6 +28,7 @@ export function CatalogEditor({
   const [title, keys] = groups[tab],
     cols = keys.split(" "),
     rows = db[tab];
+  const rowKey = (row: Row) => (tab === "programs" ? programKey(row) : row.id);
   const refs: Record<string, Row[]> = {
     major: db.majors,
     school: db.schools,
@@ -70,8 +71,10 @@ export function CatalogEditor({
             ) ||
             rows.some(
               (other) =>
-                other.id !== edit.original &&
-                (same(other, "id") ||
+                rowKey(other) !== edit.original &&
+                ((tab === "programs"
+                  ? programKey(other) === programKey(r)
+                  : same(other, "id")) ||
                   (tab === "links" &&
                     same(other, "major") &&
                     same(other, "criterion")) ||
@@ -88,7 +91,7 @@ export function CatalogEditor({
           const next = {
             ...db,
             [tab]: edit.original
-              ? rows.map((x) => (x.id === edit.original ? r : x))
+              ? rows.map((x) => (rowKey(x) === edit.original ? r : x))
               : [r, ...rows],
           };
           onSave(next);
@@ -122,7 +125,7 @@ export function CatalogEditor({
               ) : (
                 <input
                   required={!["fee", "combo", "method"].includes(k)}
-                  readOnly={k === "id" && !!edit.original}
+                  readOnly={k === "id" && tab !== "programs" && !!edit.original}
                   type={
                     k === "date"
                       ? "date"
@@ -194,12 +197,12 @@ export function CatalogEditor({
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id}>
+              <tr key={rowKey(r)}>
                 <td>
                   <button
                     className="light"
                     onClick={() => {
-                      open({ ...r, original: r.id });
+                      open({ ...r, original: rowKey(r) });
                       say("");
                     }}
                   >
