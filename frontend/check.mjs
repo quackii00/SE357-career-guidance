@@ -133,6 +133,35 @@ try {
   await click("Ngành học");
   await p.locator("table").waitFor();
   await fit("05-catalog");
+  await click("Chương trình");
+  await click("+ Thêm mới");
+  const programForm = p.locator("form");
+  for (const [label, value] of [
+    ["Mã", "CT0"],
+    ["Tên", "Kiểm tra khóa"],
+    ["Năm", "2027"],
+    ["Nguồn", "Nguồn mẫu"],
+    ["Ngày kiểm tra", "2025-01-01"],
+  ]) {
+    await programForm.getByLabel(label, { exact: true }).fill(value);
+  }
+  await programForm.locator("select").nth(0).selectOption("7480201");
+  await programForm.locator("select").nth(1).selectOption("T0");
+  await click("Lưu");
+  const rows = p
+    .locator("tbody tr")
+    .filter({ has: p.getByText("CT0", { exact: true }) });
+  await rows.nth(1).waitFor();
+  await rows.first().getByText("Sửa").click();
+  await programForm.getByLabel("Năm", { exact: true }).fill("2026");
+  await click("Lưu");
+  await p.locator("[role=alert]").waitFor();
+  await programForm.getByLabel("Năm", { exact: true }).fill("2028");
+  await click("Lưu");
+  await rows.nth(1).waitFor();
+  assert.equal(await rows.count(), 2);
+  assert.equal(await rows.filter({ hasText: "2028" }).count(), 1);
+  assert.equal(await rows.nth(1).locator("td").nth(5).textContent(), "2026");
   await click("Môn học");
   await click("+ Thêm mới");
   await p.locator("form input").first().fill("M99");
