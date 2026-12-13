@@ -86,3 +86,53 @@ export function seed(): Catalog {
   }
   return { majors, schools, programs, subjects, hobbies, links };
 }
+export function matched(db: Catalog, id: string, group: string) {
+  return db[group].filter(
+    (r) =>
+      active(r) &&
+      db.links.some((l) => active(l) && l.major === id && l.criterion === r.id),
+  );
+}
+export function rank(
+  db: Catalog,
+  m: string[],
+  s: string[],
+  region = "",
+  fee = "",
+) {
+  if (!m.length || !s.length) return [];
+  return db.majors
+    .filter(active)
+    .flatMap((major) => {
+      const a = matched(db, major.id, "subjects"),
+        b = matched(db, major.id, "hobbies");
+      if (!a.length || !b.length) return [];
+      const x = a.filter((r) => m.includes(r.id)),
+        y = b.filter((r) => s.includes(r.id));
+      const score =
+        (50 * (x.length * s.length + y.length * m.length)) /
+        (m.length * s.length);
+      const programs = db.programs.filter(
+        (p) =>
+          active(p) &&
+          p.major === major.id &&
+          db.schools.some(
+            (t) =>
+              active(t) &&
+              t.id === p.school &&
+              (!region || region === t.region),
+          ) &&
+          (!fee || (p.fee && +p.fee <= +fee)),
+      );
+      return score >= 50 && (!(region || fee) || programs.length)
+        ? [{ major, x, y, score, programs }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.x.length - a.x.length ||
+        a.major.id.localeCompare(b.major.id),
+    )
+    .slice(0, 5);
+}
