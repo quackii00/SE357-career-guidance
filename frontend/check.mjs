@@ -7,7 +7,8 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("dialog", (d) => d.accept());
-  const click = (t) => p.getByText(t, { exact: true }).filter({visible:true}).first().click();
+  const click = (t) =>
+    p.getByText(t, { exact: true }).filter({ visible: true }).first().click();
   const shot = async (name) => {
     await p.waitForTimeout(250);
     await p.screenshot({ path: "./review/" + name + ".png", fullPage: true });
@@ -65,7 +66,7 @@ try {
   await p.fill("[name=email]", "admin@example.test");
   await p.fill("[name=pwd]", "LaBanDemo2026!");
   await click("Đăng nhập");
-  await p.getByRole("heading",{name:"Tổng quan"}).waitFor();
+  await p.getByRole("heading", { name: "Tổng quan" }).waitFor();
   await fit("04-admin");
   for (const [width, height] of [
     [1366, 768],
@@ -92,7 +93,18 @@ try {
   await p.getByLabel("Đến ngày").fill("2020-01-01");
   assert.equal(await p.locator(".vote-total b").textContent(), "0");
   await click("Đặt lại");
-  assert.equal(await p.locator(".vote-total b").textContent(), "1");
+  assert.equal(await p.locator(".vote-total b").textContent(), "9");
+  await click("Xem chi tiết");
+  await fit("feedback");
+  assert.equal(await p.locator(".feedback-list li").count(), 9);
+  assert.equal(await p.locator(".feedback-list li .badge").count(), 8);
+  await p
+    .locator(".feedback-filters select")
+    .selectOption({ label: "Chưa hữu ích" });
+  assert.equal(await p.locator(".feedback-list li").count(), 3);
+  await p.getByLabel("Đến ngày").fill("2020-01-01");
+  assert.equal(await p.locator(".feedback-list li").count(), 0);
+  await click("Đặt lại");
   await click("Ngành học");
   await p.locator("table").waitFor();
   await fit("05-catalog");
@@ -108,6 +120,26 @@ try {
   await click("Kết thúc phiên");
   await p.getByText("Bắt đầu tư vấn").waitFor();
   assert.equal(await p.evaluate(() => sessionStorage.getItem("profile")), null);
+  await click("Quản trị");
+  await click("Mật khẩu");
+  await fit("password");
+  await p.setViewportSize({ width: 360, height: 800 });
+  await shot("password-mobile");
+  await p.setViewportSize({ width: 1366, height: 768 });
+  await p.fill("[name=pwd]", "LaBanDemo2026!");
+  await p.fill("[name=next]", "NewDemoOnly2026!");
+  await p.fill("[name=repeat]", "NewDemoOnly2026");
+  await p.locator(".pass-actions button").click();
+  await p.getByText("Mật khẩu nhập lại chưa khớp.").waitFor();
+  await p.fill("[name=repeat]", "NewDemoOnly2026!");
+  await p.getByLabel("Hiện nhập lại mật khẩu mới").click();
+  assert.equal(await p.getAttribute("[name=repeat]", "type"), "text");
+  await p.locator(".pass-actions button").click();
+  await p.waitForSelector("[name=email]");
+  await p.fill("[name=email]", "admin@example.test");
+  await p.fill("[name=pwd]", "NewDemoOnly2026!");
+  await click("Đăng nhập");
+  await p.waitForSelector(".overview");
   assert.deepEqual(errors, []);
   console.log("Browser checks OK");
 } finally {
