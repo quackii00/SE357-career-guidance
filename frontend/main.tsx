@@ -362,6 +362,7 @@ function App() {
             </>
           ) : (
             <>
+              <span className="sticker">Quản trị</span>
               <h1>Tổng quan</h1>
               {dateFilter}
               <div className="grid">
@@ -379,13 +380,50 @@ function App() {
                       ).toFixed(1) + "%"
                     : "Chưa có dữ liệu",
                 }).map(([label, n]) => (
-                  <article key={label}>
+                  <article className="kpi" key={label}>
                     {label}
                     <h2>{n}</h2>
                   </article>
                 ))}
               </div>
-              {!period.length && msg[13]}
+              <div className="insights">
+                {[
+                  [
+                    "Ngành đủ ánh xạ",
+                    majors.length - missing.length,
+                    majors.length,
+                  ],
+                  [
+                    "Phản hồi hữu ích",
+                    period.filter((r) => r.rating === "Hữu ích").length,
+                    period.length,
+                  ],
+                ].map(([name, n, total]) => (
+                  <section key={name} className="card">
+                    <h2>
+                      <ChartBarIcon />
+                      {name}
+                    </h2>
+                    {total ? (
+                      <>
+                        <b>
+                          {n} / {total}
+                        </b>
+                        <div className="meter">
+                          <span
+                            style={{
+                              width: (100 * Number(n)) / Number(total) + "%",
+                              background: "var(--color-blue)",
+                            }}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <p>{msg[13]}</p>
+                    )}
+                  </section>
+                ))}
+              </div>
             </>
           )}
         </div>
