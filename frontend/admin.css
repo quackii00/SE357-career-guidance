@@ -106,3 +106,12 @@ td button {
     max-width: none;
   }
 }
+
+/* Keep wide columns inside the scrolling region, even with Tailwind table utilities. */
+.admin-shell .table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
