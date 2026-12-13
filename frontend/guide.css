@@ -42,6 +42,32 @@
 .segment[data-ready="true"] {
   background: var(--color-blue);
 }
+.result-layout {
+  grid-template-columns: minmax(265px, 1fr) minmax(0, 2.4fr);
+}
+.filters {
+  background: var(--color-butter);
+}
+.filters a {
+  margin-left: 18px;
+}
+.major h2 {
+  clear: both;
+  padding-top: 10px;
+}
+.major strong {
+  font-size: 22px;
+}
+.major summary {
+  border-top: var(--thin);
+  margin-top: 20px;
+}
+.major details section {
+  background: var(--color-cream);
+  padding: 14px;
+  border: var(--thin);
+  border-radius: var(--radius-md);
+}
 .reasons,
 .insights {
   display: grid;

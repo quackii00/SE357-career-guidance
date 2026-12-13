@@ -495,115 +495,148 @@ function App() {
         );
       return (
         <>
-          <small>02 / 02 &nbsp; KẾT QUẢ TƯ VẤN</small>
+          <span className="sticker">02 / 02 · Kết quả tư vấn</span>
           <h1>Ngành phù hợp với bạn</h1>
           <p>
             Môn học và sở thích đóng góp mỗi nhóm 50%. Hiển thị tối đa 5 ngành
-            đạt từ 50%.
+            đạt từ 50%. Điểm này không phải xác suất trúng tuyển.
           </p>
-          <div className="row">
-            <label>
-              Khu vực
-              <select value={region} onChange={(e) => zone(e.target.value)}>
-                <option value="">Tất cả</option>
-                {zones.map((z) => (
-                  <option key={z}>{z}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Học phí từ (triệu đồng/năm)
-              <input
-                type="number"
-                min="0"
-                step="any"
-                placeholder="0"
-                value={minimum}
-                onChange={(e) =>
-                  setMinimum(+e.target.value < 0 ? "" : e.target.value)
-                }
-              />
-            </label>
-            <label>
-              Đến (triệu đồng/năm)
-              <input
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Không giới hạn"
-                value={fee}
-                onChange={(e) =>
-                  budget(+e.target.value < 0 ? "" : e.target.value)
-                }
-              />
-            </label>
-            <button
-              className="light"
-              onClick={() => {
-                zone("");
-                budget("");
-                setMinimum("");
-              }}
-            >
-              Bỏ lọc
-            </button>
-            <a href="#choose">Sửa tiêu chí</a>
-          </div>
-          {fee && +minimum > +fee ? (
-            <p role="alert">Mức tối thiểu phải nhỏ hơn hoặc bằng mức tối đa.</p>
-          ) : (
-            !results.length && <p>{msg[4]}</p>
-          )}
-          {results.map(({ major: r, x, y, score, programs }, i) => (
-            <article key={r.id}>
-              <strong>{score.toFixed(2)}%</strong>
-              <small>
-                #{i + 1} / {r.id}
-              </small>
-              <h2>{r.name}</h2>
-              <p>
-                Môn khớp · {x.map((v) => v.name).join(", ") || "Không có"}
-                <br />
-                Sở thích khớp · {y.map((v) => v.name).join(", ") || "Không có"}
-              </p>
-              <details>
-                <summary>Xem ngành và chương trình</summary>
-                <p>
-                  {r.description} · Nghề nghiệp gợi ý: {r.jobs}
+          <div className="guide-layout result-layout">
+            <aside className="card filters">
+              <h2>
+                <SlidersIcon />
+                Lọc chương trình
+              </h2>{" "}
+              <label>
+                Khu vực
+                <select value={region} onChange={(e) => zone(e.target.value)}>
+                  <option value="">Tất cả</option>
+                  {zones.map((z) => (
+                    <option key={z}>{z}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Học phí từ (triệu đồng/năm)
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="0"
+                  value={minimum}
+                  onChange={(e) =>
+                    setMinimum(+e.target.value < 0 ? "" : e.target.value)
+                  }
+                />
+              </label>
+              <label>
+                Đến (triệu đồng/năm)
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Không giới hạn"
+                  value={fee}
+                  onChange={(e) =>
+                    budget(+e.target.value < 0 ? "" : e.target.value)
+                  }
+                />
+              </label>
+              <button
+                className="light"
+                onClick={() => {
+                  zone("");
+                  budget("");
+                  setMinimum("");
+                }}
+              >
+                Bỏ lọc
+              </button>
+              <a href="#choose">Sửa tiêu chí</a>
+            </aside>
+            <div className="result-list">
+              {fee && +minimum > +fee ? (
+                <p role="alert">
+                  Mức tối thiểu phải nhỏ hơn hoặc bằng mức tối đa.
                 </p>
-                <small>
-                  {r.source} · {r.date}
-                </small>
-                {programs.length ? (
-                  programs.map((p) => {
-                    const t = db.schools.find((t) => t.id === p.school)!;
-                    return (
-                      <section key={p.id}>
-                        <b>
-                          {t.name} · Miền {t.region}
-                        </b>
-                        <p>
-                          {p.name} · {p.year} ·{" "}
-                          {p.fee ? p.fee + " triệu đồng/năm" : unknown}
-                          <br />
-                          Tổ hợp: {p.combo || unknown} · Phương thức:{" "}
-                          {p.method || unknown}
-                        </p>
-                        <small>
-                          {p.source} · {p.date}
-                        </small>
-                      </section>
-                    );
-                  })
-                ) : (
-                  <p>{unknown}</p>
-                )}
-                {msg[1]}
-              </details>
-            </article>
-          ))}
+              ) : (
+                !results.length && <p>{msg[4]}</p>
+              )}
+              {results.map(({ major: r, x, y, score, programs }, i) => (
+                <article className="major" key={r.id}>
+                  <strong>{score.toFixed(2)}%</strong>
+                  <small className="badge">
+                    #{i + 1} / {r.id}
+                  </small>
+                  <h2>{r.name}</h2>
+                  <div className="meter">
+                    <span
+                      style={{
+                        width: score + "%",
+                        background: "var(--color-blue)",
+                      }}
+                    />
+                  </div>
+                  <div className="reasons">
+                    <div>
+                      <b>
+                        <BookBookmarkIcon /> Môn khớp ({x.length}/
+                        {profile.m.length})
+                      </b>
+                      {x.map((v) => v.name).join(", ") || "Không có"}
+                    </div>
+                    <div>
+                      <b>
+                        <Heart /> Sở thích khớp ({y.length}/{profile.s.length})
+                      </b>
+                      {y.map((v) => v.name).join(", ") || "Không có"}
+                    </div>
+                  </div>
+                  <details>
+                    <summary>
+                      Xem ngành và chương trình ({programs.length})
+                    </summary>
+                    <p>
+                      {r.description} · Nghề nghiệp gợi ý: {r.jobs}
+                    </p>
+                    <small>
+                      {r.source} · {r.date}
+                    </small>
+                    {programs.length ? (
+                      programs.map((p) => {
+                        const t = db.schools.find((t) => t.id === p.school)!;
+                        return (
+                          <section key={p.id}>
+                            <b>
+                              {t.name} · Miền {t.region}
+                            </b>
+                            <p>
+                              {p.name} · {p.year} ·{" "}
+                              {p.fee ? p.fee + " triệu đồng/năm" : unknown}
+                              <br />
+                              Tổ hợp: {p.combo || unknown} · Phương thức:{" "}
+                              {p.method || unknown}
+                            </p>
+                            <small>
+                              {p.source} · {p.date}
+                            </small>
+                          </section>
+                        );
+                      })
+                    ) : (
+                      <p>{unknown}</p>
+                    )}
+                    {msg[1]}
+                  </details>
+                </article>
+              ))}
+            </div>
+          </div>
           {profile.sent ? (
-            <p>{msg[6]}</p>
+            <p role="status">
+              <CheckCircleIcon />
+              {msg[6]}
+            </p>
           ) : (
             <form
               className="card"
