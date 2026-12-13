@@ -1,3 +1,4 @@
+import { Explore } from "./Explore";
 import {
   ArrowRightIcon,
   BooksIcon,
@@ -83,43 +84,7 @@ export function Landing({ resume = false }: { resume?: boolean }) {
             thúc phiên. Gợi ý không dự đoán khả năng trúng tuyển.
           </p>
         </div>
-        <div className="min-w-0">
-          <article className="chart">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2>Mức độ phù hợp</h2>
-              <span className="badge">Ví dụ</span>
-            </div>
-            <p>Toán, Tin học · Công nghệ, Phân tích</p>
-            {[
-              ["Khoa học máy tính", 100, "sun"],
-              ["Khoa học dữ liệu", 75, "pink"],
-              ["Kỹ thuật điện", 50, "blue"],
-            ].map(([name, n, c]) => (
-              <div key={name}>
-                <div className="flex justify-between gap-2 mt-4 mb-1 font-bold">
-                  {name}
-                  <b>{n}%</b>
-                </div>
-                <div className="bar">
-                  <div
-                    style={{
-                      width: n + "%",
-                      background: "var(--color-" + c + ")",
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </article>
-          <div className="pair grid grid-cols-2 gap-5 mt-5">
-            <article>
-              <strong>50%</strong>Môn học
-            </article>
-            <article>
-              <strong>50%</strong>Sở thích
-            </article>
-          </div>
-        </div>
+        <Explore />
       </section>
       <div className="strip">
         <div className="wrap flex flex-wrap justify-between gap-5">
