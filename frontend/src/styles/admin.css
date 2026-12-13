@@ -1,0 +1,117 @@
+.narrow {
+  max-width: 480px;
+  box-shadow: var(--shadow-lg);
+}
+.narrow button {
+  width: 100%;
+}
+.narrow p {
+  overflow-wrap: anywhere;
+}
+.narrow > svg {
+  width: 44px;
+  height: 44px;
+}
+.signin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+}
+.signin article {
+  background: var(--color-blush);
+}
+.signin li {
+  margin-block: 10px;
+  list-style: square inside;
+}
+.admin-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+}
+.admin-shell nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 22px;
+  background: var(--color-cream);
+  border-right: var(--stroke);
+}
+.admin-shell nav a {
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+}
+.admin-shell nav a.current {
+  border: var(--thin);
+  background: var(--color-sun);
+  box-shadow: var(--shadow-sm);
+  font-weight: 800;
+}
+.admin-shell nav button {
+  margin-top: 14px;
+}
+.admin-shell article h2 {
+  font-size: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.table {
+  overflow: auto;
+  padding: 0;
+  font-size: 14px;
+}
+table {
+  width: 100%;
+}
+th,
+td {
+  padding: 12px;
+  min-width: 130px;
+  text-align: left;
+  border-bottom: var(--thin);
+}
+th {
+  background: var(--color-butter);
+  border-bottom: var(--stroke);
+}
+th:first-child,
+td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--color-cream);
+  min-width: 90px;
+}
+td button {
+  padding: 6px 12px;
+}
+@media (max-width: 900px) {
+  .admin-shell,
+  .signin {
+    display: block;
+  }
+  .admin-shell nav {
+    border: none;
+    border-bottom: var(--stroke);
+    padding: 8px 4px 16px;
+    flex-direction: row;
+    overflow: auto;
+    white-space: nowrap;
+    margin-bottom: 24px;
+  }
+  .admin-shell nav button {
+    margin: 0;
+  }
+  .narrow {
+    max-width: none;
+  }
+}
+
+/* Keep wide columns inside the scrolling region, even with Tailwind table utilities. */
+.admin-shell .table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+

@@ -4,7 +4,9 @@
   "description": "",
   "scripts": {
     "build": "tsc && vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "test": "node --test tests/ranking.test.mjs",
+    "test:e2e": "node tests/check.mjs"
   },
   "keywords": [],
   "author": "",

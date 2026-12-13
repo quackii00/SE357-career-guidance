@@ -1,0 +1,126 @@
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(305px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.guide-layout > * {
+  min-width: 0;
+}
+.guide-layout aside {
+  position: sticky;
+  top: 24px;
+}
+.criteria:first-child {
+  background: var(--color-sky);
+}
+.criteria:nth-child(2) {
+  background: var(--color-blush);
+}
+.criteria .chips {
+  margin-bottom: 0;
+}
+.criteria i {
+  flex: none;
+}
+.guide-summary {
+  background: var(--color-butter);
+}
+.summary-part {
+  border-top: var(--thin);
+  padding-top: 14px;
+}
+.summary-part p {
+  margin-top: 4px;
+}
+.segment {
+  width: 50%;
+  height: 14px;
+  background: white;
+  border: var(--thin);
+}
+.segment[data-ready="true"] {
+  background: var(--color-blue);
+}
+.result-layout {
+  grid-template-columns: minmax(265px, 1fr) minmax(0, 2.4fr);
+}
+.filters {
+  background: var(--color-butter);
+}
+.filters a {
+  margin-left: 18px;
+}
+.major h2 {
+  clear: both;
+  padding-top: 10px;
+}
+.major strong {
+  font-size: 22px;
+}
+.major summary {
+  border-top: var(--thin);
+  margin-top: 20px;
+}
+.major details section {
+  background: var(--color-cream);
+  padding: 14px;
+  border: var(--thin);
+  border-radius: var(--radius-md);
+}
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.reasons > div {
+  background: var(--color-sky);
+  border: var(--thin);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.reasons > div + div {
+  background: var(--color-blush);
+}
+.reasons b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.reasons svg {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .guide-layout {
+    display: block;
+  }
+  .guide-layout aside {
+    position: static;
+  }
+  .guide-layout .chips {
+    gap: 10px;
+  }
+  .criteria .chips button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 620px) {
+  .reasons {
+    grid-template-columns: 1fr;
+  }
+  .filters a {
+    display: inline-block;
+    margin-top: 12px;
+  }
+  .workflow .major strong {
+    font-size: 17px;
+  }
+  .guide-layout .card h2 {
+    font-size: 20px;
+  }
+  .workflow .sticker {
+    font-size: 12px;
+  }
+}

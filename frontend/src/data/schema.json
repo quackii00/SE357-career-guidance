@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "id": "Mã",
+    "name": "Tên",
+    "description": "Mô tả",
+    "jobs": "Nghề nghiệp",
+    "source": "Nguồn",
+    "date": "Ngày kiểm tra",
+    "address": "Địa chỉ",
+    "region": "Khu vực",
+    "web": "Website",
+    "major": "Ngành",
+    "school": "Trường",
+    "year": "Năm",
+    "fee": "Học phí (triệu đồng/năm)",
+    "combo": "Tổ hợp",
+    "method": "Phương thức",
+    "criterion": "Tiêu chí",
+    "reason": "Căn cứ",
+    "status": "Trạng thái"
+  },
+  "groups": {
+    "majors": ["Ngành học", "id name description jobs source date status"],
+    "schools": ["Trường", "id name address region web status"],
+    "programs": [
+      "Chương trình",
+      "id name major school year combo method fee source date status"
+    ],
+    "subjects": ["Môn học", "id name status"],
+    "hobbies": ["Sở thích", "id name status"],
+    "links": ["Ánh xạ", "id major criterion reason source date status"]
+  }
+}
