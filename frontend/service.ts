@@ -136,3 +136,40 @@ export function rank(
     )
     .slice(0, 5);
 }
+export const auth = {
+  async login(email: string, password: string) {
+    if (client) {
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error || data.user?.app_metadata.role !== "admin") {
+        await client.auth.signOut();
+        return false;
+      }
+      return true;
+    }
+    return (
+      email === "admin@example.test" &&
+      (await digest(password)) ===
+        (sessionStorage.demoHash || (await digest("LaBanDemo2026!")))
+    );
+  },
+  async change(email: string, old: string, next: string) {
+    if (!(await this.login(email, old))) return false;
+    if (client)
+      return !(await client.auth.updateUser({ password: next })).error;
+    sessionStorage.demoHash = await digest(next);
+    return true;
+  },
+  async logout() {
+    await client?.auth.signOut();
+  },
+};
+async function digest(v: string) {
+  return String(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)),
+    ),
+  );
+}

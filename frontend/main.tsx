@@ -10,11 +10,13 @@ import {
   ShieldCheckIcon as ShieldCheck,
 } from "@phosphor-icons/react";
 import "./workflow.css";
+import "./admin.css";
 import {
   seed,
   rank,
   active,
   matched,
+  auth,
   client,
   today,
   type Row,
@@ -77,6 +79,16 @@ function App() {
     };
   }, []);
   useEffect(() => {
+    if (admin) {
+      const id = setTimeout(() => {
+        setAdmin("");
+        say(msg[10]);
+        void auth.logout();
+      }, 1800000);
+      return () => clearTimeout(id);
+    }
+  }, [admin]);
+  useEffect(() => {
     if (page === "choose") {
       M(
         profile.m.filter((id) =>
@@ -117,6 +129,125 @@ function App() {
     </div>
   );
   const results = rank(db, profile.m, profile.s, region, fee);
+  const logout = async () => {
+    setAdmin("");
+    go("admin");
+    await auth.logout();
+  };
+  function credentials(login: boolean) {
+    return (
+      <form
+        className="card narrow"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget),
+            v = (k: string) => String(f.get(k)),
+            email = v("email"),
+            pwd = v("pwd"),
+            next = v("next");
+          wait(true);
+          say("");
+          try {
+            if (login) {
+              if (await auth.login(email, pwd)) {
+                setAdmin(email);
+                go("admin/dashboard");
+              } else say(msg[9]);
+            } else if (
+              next !== v("repeat") ||
+              next === pwd ||
+              next.length < 12 ||
+              !(await auth.change(admin, pwd, next))
+            )
+              say(msg[14]);
+            else {
+              await logout();
+              alert("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+            }
+          } catch {
+            say(msg[5]);
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <ShieldCheck />
+        <h2>{login ? "Đăng nhập quản trị" : "Đổi mật khẩu"}</h2>
+        {login && (
+          <label>
+            Email
+            <input name="email" type="email" required />
+          </label>
+        )}
+        <label>
+          Mật khẩu hiện tại
+          <input type="password" name="pwd" required />
+        </label>
+        {!login && (
+          <>
+            <label>
+              Mật khẩu mới (ít nhất 12 ký tự)
+              <input type="password" name="next" required />
+            </label>
+            <label>
+              Nhập lại mật khẩu
+              <input type="password" name="repeat" required />
+            </label>
+          </>
+        )}
+        <button disabled={busy}>
+          {busy ? "Đang xử lý…" : login ? "Đăng nhập" : "Đổi mật khẩu"}
+        </button>
+        {login && !client && <p>Demo · admin@example.test / LaBanDemo2026!</p>}
+      </form>
+    );
+  }
+
+  function panel() {
+    if (!admin)
+      return (
+        <div className="signin">
+          <div>
+            <span className="sticker">Dành cho quản trị viên</span>
+            <h1>Quản lý dữ liệu tư vấn</h1>
+            <ul>
+              <li>Cập nhật ngành và trường</li>
+              <li>Kiểm tra ánh xạ tiêu chí</li>
+              <li>Theo dõi phản hồi</li>
+            </ul>
+            <article>
+              Chỉ dùng tài khoản được cấp. Học sinh có thể{" "}
+              <a href="#choose">bắt đầu tư vấn</a> ngay.
+            </article>
+          </div>
+          {credentials(true)}
+        </div>
+      );
+    return (
+      <div className="admin-shell">
+        {" "}
+        <nav>
+          {Object.entries({
+            dashboard: ["Tổng quan"],
+
+            password: ["Mật khẩu"],
+          }).map(([k, [name]]) => (
+            <a
+              key={k}
+              className={tab === k ? "current" : ""}
+              href={"#admin/" + k}
+            >
+              {name}
+            </a>
+          ))}
+          <button onClick={logout}>Đăng xuất</button>
+        </nav>
+        <div className="min-w-0">
+          {tab === "password" ? credentials(false) : <h1>Quản trị</h1>}
+        </div>
+      </div>
+    );
+  }
   function consult() {
     if (page === "choose")
       return (
@@ -325,13 +456,7 @@ function App() {
         {notice && (
           <p role={notice === msg[15] ? "status" : "alert"}>{notice}</p>
         )}
-        {isAdmin ? (
-          <article>
-            <h1>Quản trị</h1>
-          </article>
-        ) : (
-          consult()
-        )}
+        {isAdmin ? panel() : consult()}
       </div>
     </Layout>
   );
