@@ -1,3 +1,12 @@
+import "./guide.css";
+import {
+  CompassIcon,
+  GraduationCapIcon,
+  SlidersIcon,
+  CheckCircleIcon,
+  ChartBarIcon,
+  BookBookmarkIcon,
+} from "@phosphor-icons/react";
 import { CatalogEditor } from "./CatalogEditor";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -387,42 +396,94 @@ function App() {
     if (page === "choose")
       return (
         <>
-          <small>01 / 02 &nbsp; HỒ SƠ TƯ VẤN</small>
+          <span className="sticker">01 / 02 · Chọn tiêu chí</span>
           <h1>Điều gì khiến bạn hứng thú?</h1>
-          <p>
-            Không cần đăng nhập. Lựa chọn chỉ lưu trong tab này và được xóa khi
-            bạn kết thúc phiên. Kết quả chỉ để tham khảo.
-          </p>
           <p>Chọn ít nhất một mục trong mỗi nhóm. Bạn có thể chọn nhiều mục.</p>
-          <section className="card">
-            <h2>
-              <BookOpen /> Môn học thế mạnh
-            </h2>
-            {pick("subjects", m, M)}
-            <h2>
-              <Heart /> Sở thích
-            </h2>
-            {pick("hobbies", s, S)}
-          </section>
-          <button
-            onClick={() => {
-              if (!m.length || !s.length) return say(msg[2]);
-              save({
-                ...profile,
-                sessionId: profile.sessionId || crypto.randomUUID(),
-                m,
-                s,
-                version,
-              });
-              zone("");
-              budget("");
-              setMinimum("");
-              go("results");
-            }}
-          >
-            Xem gợi ý <ArrowRight />
-          </button>{" "}
-          <a href={profile.version ? "#results" : "#home"}>Hủy</a>
+          <div className="guide-layout">
+            <div>
+              <section className="card criteria">
+                <h2>
+                  <i>
+                    <BookOpen />
+                  </i>
+                  Môn học thế mạnh
+                </h2>
+                {pick("subjects", m, M)}
+              </section>
+              <section className="card criteria">
+                <h2>
+                  <i>
+                    <Heart />
+                  </i>
+                  Sở thích
+                </h2>
+                {pick("hobbies", s, S)}
+              </section>
+            </div>
+            <aside className="card guide-summary">
+              <h2>
+                <CompassIcon size={30} />
+                Hồ sơ của bạn
+              </h2>
+              <div aria-live="polite">
+                {[
+                  ["Môn học", m, "subjects"],
+                  ["Sở thích", s, "hobbies"],
+                ].map(([name, ids, group]) => (
+                  <div key={String(name)} className="summary-part">
+                    <b>
+                      {String(name)} ({ids.length})
+                    </b>
+                    <p>
+                      {db[String(group)]
+                        .filter((r) => ids.includes(r.id))
+                        .map((r) => r.name)
+                        .join(", ") || "Chưa chọn"}
+                    </p>
+                  </div>
+                ))}
+                <div className="flex gap-2 my-4">
+                  {[m, s].map((ids, i) => (
+                    <div
+                      className="segment"
+                      data-ready={!!ids.length}
+                      key={i}
+                    />
+                  ))}
+                </div>
+                <p>
+                  {m.length && s.length
+                    ? "Đã đủ tiêu chí để xem gợi ý."
+                    : "Mỗi nhóm đóng góp 50% điểm phù hợp."}
+                </p>
+              </div>
+              <div className="flex gap-5 items-center flex-wrap">
+                <button
+                  onClick={() => {
+                    if (!m.length || !s.length) return say(msg[2]);
+                    save({
+                      ...profile,
+                      sessionId: profile.sessionId || crypto.randomUUID(),
+                      m,
+                      s,
+                      version,
+                    });
+                    zone("");
+                    budget("");
+                    setMinimum("");
+                    go("results");
+                  }}
+                >
+                  Xem gợi ý <ArrowRight />
+                </button>{" "}
+                <a href={profile.version ? "#results" : "#home"}>Hủy</a>
+              </div>
+              <p className="text-sm">
+                Bạn không cần đăng nhập. Kết thúc phiên sẽ xóa lựa chọn và kết
+                quả trong tab này.
+              </p>
+            </aside>
+          </div>
         </>
       );
     if (page === "results" && profile.version) {
