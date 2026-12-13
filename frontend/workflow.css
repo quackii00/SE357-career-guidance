@@ -1,0 +1,109 @@
+.workflow {
+  padding-block: 48px;
+}
+.workflow h1 {
+  max-width: 900px;
+}
+.workflow h2 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.workflow small {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.workflow .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(248px, 100%), 1fr));
+  gap: 22px;
+  margin: 24px 0;
+}
+.workflow .grid article {
+  margin: 0;
+}
+.workflow article,
+.workflow .card,
+.workflow .table {
+  margin: 24px 0;
+}
+.row,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 18px 0;
+}
+.row > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.chips button {
+  background: white;
+}
+.chips button[aria-pressed="true"] {
+  background: var(--color-sun);
+}
+.chips + h2 {
+  margin-top: 32px;
+}
+label {
+  font-weight: 700;
+  display: block;
+  margin: 16px 0;
+}
+label > * {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+textarea {
+  min-height: 96px;
+}
+.workflow summary {
+  padding: 8px 0;
+  text-decoration: underline 3px var(--color-sun);
+  text-underline-offset: 5px;
+}
+.workflow details section {
+  border-top: var(--thin);
+  margin-block: 16px;
+  padding-top: 16px;
+}
+.workflow strong {
+  float: right;
+  background: var(--color-mint);
+  border: var(--thin);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.workflow [role="alert"] {
+  background: #ffc9cb;
+  font-size: 16px;
+  position: sticky;
+  top: 10px;
+  z-index: 2;
+}
+.workflow [role="status"] {
+  background: #c9f2d8;
+  border: var(--stroke);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 767px) {
+  .workflow {
+    padding-block: 28px;
+  }
+  .chips button {
+    padding: 8px 12px;
+  }
+  header .btn,
+  header button.light {
+    padding: 7px 9px;
+    font-size: 14px;
+  }
+  header .btn svg {
+    display: none;
+  }
+}
