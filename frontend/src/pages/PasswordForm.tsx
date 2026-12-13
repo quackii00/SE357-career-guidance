@@ -7,9 +7,9 @@ import {
   CircleIcon,
   ShieldCheckIcon,
 } from "@phosphor-icons/react";
-import { auth } from "./service";
-import msg from "./messages.json";
-import "./password.css";
+import { auth } from "../services/service";
+import msg from "../data/messages.json";
+import "../styles/password.css";
 
 const labels = {
   pwd: "Mật khẩu hiện tại",

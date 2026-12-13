@@ -1,4 +1,4 @@
-import { Explore } from "./Explore";
+import { Explore } from "../components/Explore";
 import {
   ArrowRightIcon,
   BooksIcon,
@@ -13,7 +13,7 @@ import {
   FlaskIcon,
   MegaphoneIcon,
 } from "@phosphor-icons/react";
-import "./landing.css";
+import "../styles/landing.css";
 const features = [
   [
     BooksIcon,

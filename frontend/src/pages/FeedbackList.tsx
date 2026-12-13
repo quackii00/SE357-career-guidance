@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { Row } from "./service";
-import msg from "./messages.json";
-import "./feedback.css";
+import type { Row } from "../services/service";
+import msg from "../data/messages.json";
+import "../styles/feedback.css";
 export function sampleFeedback(): Row[] {
   const data: [number, boolean, string][] = [
     [

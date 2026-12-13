@@ -1,42 +1,39 @@
-import { programKey } from "./service";
-import { readFeedback, recordFeedback } from "./feedbackStorage";
-import { FeedbackList, sampleFeedback } from "./FeedbackList";
-import { PasswordForm } from "./PasswordForm";
-import { Dashboard } from "./Dashboard";
-import "./guide.css";
-import {
-  CompassIcon,
-  SlidersIcon,
-  CheckCircleIcon,
-  BookBookmarkIcon,
-} from "@phosphor-icons/react";
-import { CatalogEditor } from "./CatalogEditor";
 import { useState, useEffect } from "react";
-import { createRoot } from "react-dom/client";
-import { Layout } from "./Layout";
-import { Landing } from "./Landing";
 import {
   ArrowRightIcon as ArrowRight,
-  CheckIcon as Check,
+  BookBookmarkIcon,
   BookOpenIcon as BookOpen,
+  CheckCircleIcon,
+  CheckIcon as Check,
+  CompassIcon,
   HeartIcon as Heart,
   ShieldCheckIcon as ShieldCheck,
+  SlidersIcon,
 } from "@phosphor-icons/react";
-import "./workflow.css";
-import "./admin.css";
+import { Layout } from "./components/Layout";
+import { CatalogEditor } from "./pages/CatalogEditor";
+import { Dashboard } from "./pages/Dashboard";
+import { FeedbackList, sampleFeedback } from "./pages/FeedbackList";
+import { Landing } from "./pages/Landing";
+import { PasswordForm } from "./pages/PasswordForm";
+import { readFeedback, recordFeedback } from "./services/feedbackStorage";
 import {
-  seed,
-  rank,
   active,
-  matched,
   auth,
   client,
+  matched,
+  programKey,
+  rank,
+  seed,
   today,
-  type Row,
   type Catalog,
-} from "./service";
-import schema from "./schema.json";
-import msg from "./messages.json";
+  type Row,
+} from "./services/service";
+import msg from "./data/messages.json";
+import schema from "./data/schema.json";
+import "./styles/guide.css";
+import "./styles/workflow.css";
+import "./styles/admin.css";
 const groups: Record<string, string[]> = schema.groups,
   fields: Row = schema.fields;
 const go = (page: string) => {
@@ -60,7 +57,7 @@ const blank = {
   version: 0,
   sent: false,
 };
-function App() {
+export function App() {
   const [page, setPage] = useState(location.hash.slice(1) || "home");
   const [db, setDb] = useState<Catalog>(() => get("catalog", seed()));
   const [version, setVersion] = useState(Number(sessionStorage.version || 1));
@@ -758,4 +755,3 @@ function App() {
     </Layout>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

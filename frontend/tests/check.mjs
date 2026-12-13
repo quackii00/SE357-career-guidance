@@ -1,5 +1,12 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const reviewDir = fileURLToPath(new URL("../review", import.meta.url));
+fs.mkdirSync(reviewDir, { recursive: true });
+const reviewPath = (file) => path.join(reviewDir, file);
 const browser = await chromium.launch({ channel: "msedge" });
 try {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -11,7 +18,7 @@ try {
     p.getByText(t, { exact: true }).filter({ visible: true }).first().click();
   const shot = async (name) => {
     await p.waitForTimeout(250);
-    await p.screenshot({ path: "./review/" + name + ".png", fullPage: true });
+    await p.screenshot({ path: reviewPath(name + ".png"), fullPage: true });
   };
   await p.goto("http://127.0.0.1:5190/");
   await p.getByText("Bắt đầu tư vấn").waitFor();
@@ -29,7 +36,7 @@ try {
     await shot(name);
   };
   await fit("01-home");
-  await p.screenshot({ path: "review/hero.png" });
+  await p.screenshot({ path: reviewPath("hero.png") });
   await p.locator(".lab-tabs button").nth(1).click();
   await p.locator(".lab-result").nth(1).click();
   assert.equal(await p.locator(".lab-result[aria-pressed=true]").count(), 1);
@@ -99,7 +106,7 @@ try {
     const rect = await p.locator(".response-body").boundingBox();
     console.log(width, rect.y + rect.height);
     await p.screenshot({
-      path: "review/admin-" + width + ".png",
+      path: reviewPath("admin-" + width + ".png"),
       fullPage: true,
     });
     assert(rect.y + rect.height <= height, "dashboard below fold at " + width);

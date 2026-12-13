@@ -6,8 +6,8 @@ import {
   CompassIcon,
   ArrowUpRightIcon,
 } from "@phosphor-icons/react";
-import { rank, seed } from "./service";
-import "./explore.css";
+import { rank, seed } from "../services/service";
+import "../styles/explore.css";
 const demo = seed();
 const samples = [
   { name: "Công nghệ", icon: CodeIcon, m: ["M0", "M1"], s: ["S0", "S1"] },

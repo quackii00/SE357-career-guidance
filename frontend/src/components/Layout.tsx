@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CompassIcon, IconContext } from "@phosphor-icons/react";
-import "./style.css";
+import "../styles/style.css";
 export function Layout({
   children,
   admin,

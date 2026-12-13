@@ -7,7 +7,7 @@ const server = await createServer({
   appType: "custom",
 });
 const { rank, seed, programKey, createAuth } =
-  await server.ssrLoadModule("/service.ts");
+  await server.ssrLoadModule("/src/services/service.ts");
 await server.close();
 
 test("BR-02 to BR-10: ties, threshold, exact percentages and top five", () => {

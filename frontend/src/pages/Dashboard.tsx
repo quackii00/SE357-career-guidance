@@ -7,8 +7,8 @@ import {
   LinkIcon,
   BooksIcon,
 } from "@phosphor-icons/react";
-import type { Row } from "./service";
-import "./dashboard.css";
+import type { Row } from "../services/service";
+import "../styles/dashboard.css";
 
 type Props = {
   majors: number;

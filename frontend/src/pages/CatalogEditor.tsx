@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { type Row, type Catalog, active, today, programKey } from "./service";
-import schema from "./schema.json";
-import msg from "./messages.json";
+import { type Row, type Catalog, active, today, programKey } from "../services/service";
+import schema from "../data/schema.json";
+import msg from "../data/messages.json";
 const groups: Record<string, string[]> = schema.groups,
   fields: Row = schema.fields;
 const unknown = "Chưa có thông tin";

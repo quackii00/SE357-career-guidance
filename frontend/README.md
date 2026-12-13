@@ -16,19 +16,45 @@ npm run dev -- --host 127.0.0.1 --port 5190 --strictPort
 - [Quản trị](http://127.0.0.1:5190/#admin) dùng tài khoản mẫu `admin@example.test` và mật khẩu `LaBanDemo2026!` khi không cấu hình Supabase. Sau khi sửa danh mục, mở lại kết quả để kiểm tra cảnh báo thay đổi phiên bản.
 - Dữ liệu minh họa chỉ tồn tại trong tab. Kết thúc tư vấn xóa lựa chọn và kết quả. Bản demo lưu đánh giá và góp ý riêng trong tab, không ghi mã phiên vào phản hồi. Bộ lọc che một số dạng thông tin liên hệ phổ biến, có thể bỏ sót thông tin nhận dạng. Chỉ dùng dữ liệu giả khi thử.
 
+## Cấu trúc thư mục
+
+```text
+frontend/
+├── .env.example
+├── .gitignore
+├── README.md
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── vite.config.ts
+├── review/                 # Ảnh chụp giao diện từ kiểm thử Edge (bị gitignore)
+├── src/
+│   ├── App.tsx             # Điều phối tuyến và trạng thái chính
+│   ├── main.tsx            # Điểm khởi chạy React
+│   ├── components/         # Explore.tsx, Layout.tsx
+│   ├── data/               # messages.json, schema.json
+│   ├── pages/              # CatalogEditor.tsx, Dashboard.tsx, FeedbackList.tsx, Landing.tsx, PasswordForm.tsx
+│   ├── services/           # feedbackStorage.ts, service.ts
+│   └── styles/             # admin.css, dashboard.css, explore.css, feedback.css, guide.css, landing.css, password.css, style.css, workflow.css
+└── tests/
+    ├── check.mjs           # Kiểm thử E2E trên Microsoft Edge
+    └── ranking.test.mjs    # Unit test cho xếp hạng, lọc, xác thực
+```
+
 ## Đối chiếu chức năng
 
-| Phạm vi                   | Mã                  | Thành phần                        |
-| ------------------------- | ------------------- | --------------------------------- |
-| Khung trang và điều hướng | Task 16             | Layout.tsx, style.css             |
-| Tư vấn, hồ sơ, phản hồi   | UC-01 đến UC-09     | Landing.tsx, main.tsx, service.ts |
-| Xác thực và mật khẩu      | UC-10, UC-11, UC-20 | main.tsx, service.ts              |
-| Danh mục và ánh xạ        | UC-12 đến UC-17     | CatalogEditor.tsx, schema.json    |
-| Phản hồi và thống kê      | UC-18, UC-19        | main.tsx, admin.css               |
+| Phạm vi                   | Mã                  | Thành phần                                                       |
+| ------------------------- | ------------------- | ---------------------------------------------------------------- |
+| Khung trang và điều hướng | Task 16             | src/components/Layout.tsx, src/styles/style.css                  |
+| Tư vấn, hồ sơ, phản hồi   | UC-01 đến UC-09     | src/pages/Landing.tsx, src/App.tsx, src/services/service.ts      |
+| Xác thực và mật khẩu      | UC-10, UC-11, UC-20 | src/App.tsx, src/pages/PasswordForm.tsx, src/services/service.ts |
+| Danh mục và ánh xạ        | UC-12 đến UC-17     | src/pages/CatalogEditor.tsx, src/data/schema.json                |
+| Phản hồi và thống kê      | UC-18, UC-19        | src/App.tsx, src/pages/Dashboard.tsx, src/styles/admin.css       |
 
 ## Kiểm thử
 
-Chạy `node --test ranking.test.mjs` để kiểm tra xếp hạng và bộ lọc. Khi Vite đang chạy ở cổng 5190 trong chế độ mẫu, mở terminal thứ hai trong frontend rồi chạy `node check.mjs`. Bài kiểm thử dùng Microsoft Edge, tạo phiên riêng và lưu ảnh ở thư mục review.
+Chạy `npm test` (hoặc `node --test tests/ranking.test.mjs`) để kiểm tra xếp hạng và bộ lọc. Khi Vite đang chạy ở cổng 5190 trong chế độ mẫu, mở terminal thứ hai trong frontend rồi chạy `npm run test:e2e` (hoặc `node tests/check.mjs`). Bài kiểm thử dùng Microsoft Edge, tạo phiên riêng và lưu ảnh ở thư mục review.
 
 ## Phần chờ tích hợp
 
