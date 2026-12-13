@@ -287,17 +287,29 @@ function App() {
           {credentials(true)}
         </div>
       );
+    const sections = Object.entries({
+      dashboard: ["Tổng quan"],
+      ...groups,
+      feedback: ["Phản hồi"],
+      password: ["Mật khẩu"],
+    });
     const list = period.filter((r) => !rating || rating === r.rating);
     return (
       <div className="admin-shell">
         {" "}
         <nav>
-          {Object.entries({
-            dashboard: ["Tổng quan"],
-            ...groups,
-            feedback: ["Phản hồi"],
-            password: ["Mật khẩu"],
-          }).map(([k, [name]]) => (
+          <select
+            aria-label="Chuyển mục quản trị"
+            value={tab}
+            onChange={(e) => go("admin/" + e.target.value)}
+          >
+            {sections.map(([id, [label]]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+          {sections.map(([k, [name]]) => (
             <a
               key={k}
               aria-current={tab === k ? "page" : undefined}

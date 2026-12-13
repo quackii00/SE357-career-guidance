@@ -314,3 +314,56 @@
   }
 }
 
+.admin-shell nav select {
+  display: none;
+}
+@media (max-width: 900px) {
+  .admin-shell nav a {
+    display: none;
+  }
+  .admin-shell nav select {
+    display: block;
+    min-width: 0;
+    flex: 1;
+  }
+  .admin-shell nav button {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .admin-shell nav {
+    overflow: visible;
+    gap: 12px;
+    padding: 0 0 14px;
+  }
+}
+@media (max-width: 480px) {
+  .workflow:has(.admin-shell) {
+    padding-block: 10px;
+  }
+  .admin-shell nav {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .admin-shell nav select {
+    font-size: 14px;
+    padding-block: 7px;
+  }
+  .inventory .board-top h2 {
+    font-size: 16px;
+  }
+  .time-range {
+    position: relative;
+  }
+  .time-range button:not(:disabled) {
+    position: absolute;
+    right: 12px;
+    top: -2px;
+    transform: none;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 12px;
+    text-decoration: underline;
+  }
+}
