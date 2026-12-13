@@ -1,10 +1,9 @@
+import { Dashboard } from "./Dashboard";
 import "./guide.css";
 import {
   CompassIcon,
-  GraduationCapIcon,
   SlidersIcon,
   CheckCircleIcon,
-  ChartBarIcon,
   BookBookmarkIcon,
 } from "@phosphor-icons/react";
 import { CatalogEditor } from "./CatalogEditor";
@@ -301,6 +300,7 @@ function App() {
           }).map(([k, [name]]) => (
             <a
               key={k}
+              aria-current={tab === k ? "page" : undefined}
               className={tab === k ? "current" : ""}
               href={"#admin/" + k}
             >
@@ -310,8 +310,8 @@ function App() {
           <button onClick={logout}>Đăng xuất</button>
         </nav>
         <div className="min-w-0">
-          <small>Dữ liệu mẫu v{version}</small>
-          {!!missing.length && (
+          {tab !== "dashboard" && <small>Dữ liệu mẫu v{version}</small>}
+          {tab !== "dashboard" && !!missing.length && (
             <p role="alert">
               {msg[12]} {missing.map((r) => r.name).join(", ")}
             </p>
@@ -362,68 +362,19 @@ function App() {
             </>
           ) : (
             <>
-              <span className="sticker">Quản trị</span>
-              <h1>Tổng quan</h1>
-              {dateFilter}
-              <div className="grid">
-                {Object.entries({
-                  "Ngành hoạt động": majors.length,
-                  "Trường hoạt động": db.schools.filter(active).length,
-                  "Đủ ánh xạ": majors.length - missing.length,
-                  "Thiếu ánh xạ": missing.length,
-                  "Phản hồi": period.length,
-                  "Tỷ lệ hữu ích": period.length
-                    ? (
-                        (100 *
-                          period.filter((r) => r.rating === "Hữu ích").length) /
-                        period.length
-                      ).toFixed(1) + "%"
-                    : "Chưa có dữ liệu",
-                }).map(([label, n]) => (
-                  <article className="kpi" key={label}>
-                    {label}
-                    <h2>{n}</h2>
-                  </article>
-                ))}
-              </div>
-              <div className="insights">
-                {[
-                  [
-                    "Ngành đủ ánh xạ",
-                    majors.length - missing.length,
-                    majors.length,
-                  ],
-                  [
-                    "Phản hồi hữu ích",
-                    period.filter((r) => r.rating === "Hữu ích").length,
-                    period.length,
-                  ],
-                ].map(([name, n, total]) => (
-                  <section key={name} className="card">
-                    <h2>
-                      <ChartBarIcon />
-                      {name}
-                    </h2>
-                    {total ? (
-                      <>
-                        <b>
-                          {n} / {total}
-                        </b>
-                        <div className="meter">
-                          <span
-                            style={{
-                              width: (100 * Number(n)) / Number(total) + "%",
-                              background: "var(--color-blue)",
-                            }}
-                          />
-                        </div>
-                      </>
-                    ) : (
-                      <p>{msg[13]}</p>
-                    )}
-                  </section>
-                ))}
-              </div>
+              <Dashboard
+                majors={majors.length}
+                schools={db.schools.filter(active).length}
+                missing={missing}
+                period={period}
+                dateFilter={dateFilter}
+                version={version}
+                filtered={!!(from || to)}
+                reset={() => {
+                  start("");
+                  end("");
+                }}
+              />
             </>
           )}
         </div>
