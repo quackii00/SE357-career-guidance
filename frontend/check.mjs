@@ -15,13 +15,30 @@ try {
   await p.goto("http://127.0.0.1:5190/");
   await p.getByText("Bắt đầu tư vấn").waitFor();
   await p.evaluate(() => document.fonts.ready);
-  await shot("01-home");
+  const fit = async (name) => {
+    for (const width of [360, 768, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        name + " overflow at " + width,
+      );
+    }
+    await shot(name);
+  };
+  await fit("01-home");
+  await p.screenshot({ path: "review/hero.png" });
+  await p.locator(".lab-tabs button").nth(1).click();
+  await p.locator(".lab-result").nth(1).click();
+  assert.equal(await p.locator(".lab-result[aria-pressed=true]").count(), 1);
   await p.setViewportSize({ width: 375, height: 844 });
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 375));
   await shot("01-phone");
   await click("Bắt đầu tư vấn");
   await click("Xem gợi ý");
   await p.locator("[role=alert]").waitFor();
+  await fit("criteria");
   await click("Toán");
   await click("Công nghệ");
   await p.setViewportSize({ width: 375, height: 844 });
@@ -31,21 +48,28 @@ try {
   assert.equal(await p.locator("article").count(), 5);
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 375));
   await shot("03-results");
+  await fit("results");
+  await p.getByLabel("Học phí từ").fill("50");
+  await p.getByLabel("Đến (triệu").fill("10");
+  await p.getByText("Mức tối thiểu", { exact: false }).waitFor();
+  await click("Bỏ lọc");
+  assert.equal(await p.locator("textarea").count(), 0);
   await p.locator("[name=rating]").selectOption({ label: "Hữu ích" });
+  await p.locator("textarea").fill("Gợi ý rõ ràng");
   await click("Gửi phản hồi");
   await p.getByText("Phản hồi đã được ghi nhận.").waitFor();
   await p.setViewportSize({ width: 1440, height: 900 });
   await click("Quản trị");
   await p.locator("[name=email]").waitFor();
-  await shot("login");
+  await fit("login");
   await p.fill("[name=email]", "admin@example.test");
   await p.fill("[name=pwd]", "LaBanDemo2026!");
   await click("Đăng nhập");
   await p.getByText("Tổng quan").first().waitFor();
-  await shot("04-admin");
+  await fit("04-admin");
   await click("Ngành học");
   await p.locator("table").waitFor();
-  await shot("05-catalog");
+  await fit("05-catalog");
   await click("Môn học");
   await click("+ Thêm mới");
   await p.locator("form input").first().fill("M99");
