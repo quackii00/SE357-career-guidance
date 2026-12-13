@@ -78,9 +78,14 @@ function App() {
     put("comments", feedback);
   }, [feedback]);
   const [review, setReview] = useState("");
-  const [minimum, setMinimum] = useState("");
-  const [region, zone] = useState(""),
-    [fee, budget] = useState("");
+  const filters = get("consultFilters", {});
+  const [minimum, setMinimum] = useState<string>(filters.minimum ?? "");
+  const [region, zone] = useState<string>(filters.region ?? ""),
+    [fee, budget] = useState<string>(filters.fee ?? "");
+  useEffect(() => {
+    if (profile.version) put("consultFilters", { minimum, region, fee });
+    else sessionStorage.removeItem("consultFilters");
+  }, [minimum, region, fee, profile.version]);
   const [from, start] = useState(""),
     [to, end] = useState(""),
     [rating, rate] = useState("");
@@ -123,13 +128,17 @@ function App() {
     if (page === "choose") {
       if (!profile.sessionId)
         save({ ...profile, sessionId: crypto.randomUUID() });
+      const draft = get("consultDraft", profile) as Pick<
+        typeof profile,
+        "m" | "s"
+      >;
       M(
-        profile.m.filter((id) =>
+        draft.m.filter((id) =>
           db.subjects.some((r) => active(r) && r.id === id),
         ),
       );
       S(
-        profile.s.filter((id) =>
+        draft.s.filter((id) =>
           db.hobbies.some((r) => active(r) && r.id === id),
         ),
       );
@@ -147,11 +156,14 @@ function App() {
           aria-pressed={list.includes(r.id)}
           onClick={() => {
             say("");
-            update(
-              list.includes(r.id)
-                ? list.filter((v) => v !== r.id)
-                : [...list, r.id],
+            const next = list.includes(r.id)
+              ? list.filter((v) => v !== r.id)
+              : [...list, r.id];
+            put(
+              "consultDraft",
+              group === "subjects" ? { m: next, s } : { m, s: next },
             );
+            update(next);
           }}
         >
           {list.includes(r.id) && <Check size={16} />}
@@ -433,7 +445,11 @@ function App() {
               <div className="flex gap-5 items-center flex-wrap">
                 <button
                   onClick={() => {
-                    if (!m.length || !s.length) return say(msg[2]);
+                    if (!m.length && !s.length) return say(msg[2]);
+                    if (!m.length)
+                      return say("Vui lòng chọn ít nhất một môn học thế mạnh.");
+                    if (!s.length)
+                      return say("Vui lòng chọn ít nhất một sở thích.");
                     save({
                       ...profile,
                       sessionId: profile.sessionId || crypto.randomUUID(),
@@ -444,12 +460,18 @@ function App() {
                     zone("");
                     budget("");
                     setMinimum("");
+                    sessionStorage.removeItem("consultDraft");
                     go("results");
                   }}
                 >
                   Xem gợi ý <ArrowRight />
                 </button>{" "}
-                <a href={profile.version ? "#results" : "#home"}>Hủy</a>
+                <a
+                  onClick={() => sessionStorage.removeItem("consultDraft")}
+                  href={profile.version ? "#results" : "#home"}
+                >
+                  Hủy
+                </a>
               </div>
               <p className="text-sm">
                 Bạn không cần đăng nhập. Kết thúc phiên sẽ xóa lựa chọn và kết
@@ -681,6 +703,8 @@ function App() {
             onClick={() => {
               if (confirm(msg[7])) {
                 sessionStorage.removeItem("profile");
+                sessionStorage.removeItem("consultDraft");
+                sessionStorage.removeItem("consultFilters");
                 setProfile(blank);
                 M([]);
                 S([]);

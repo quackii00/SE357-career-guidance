@@ -44,12 +44,30 @@ try {
   await click("Công nghệ");
   await p.setViewportSize({ width: 375, height: 844 });
   await shot("02-mobile");
+  await p.reload();
+  await p.locator(".chips button[aria-pressed=true]").first().waitFor();
+  assert.equal(await p.locator(".chips button[aria-pressed=true]").count(), 2);
   await click("Xem gợi ý");
   await p.locator("summary").first().click();
   assert.equal(await p.locator("article").count(), 5);
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 375));
   await shot("03-results");
   await fit("results");
+  await p.getByLabel("Học phí từ").fill("16");
+  await p.reload();
+  assert.equal(await p.getByLabel("Học phí từ").inputValue(), "16");
+  await click("Sửa tiêu chí");
+  await click("Tin học");
+  await click("Hủy");
+  await p.locator(".filters").waitFor();
+  assert.equal(
+    await p.evaluate(() => JSON.parse(sessionStorage.profile).m.length),
+    1,
+  );
+  assert.equal(
+    await p.evaluate(() => sessionStorage.getItem("consultDraft")),
+    null,
+  );
   await p.getByLabel("Học phí từ").fill("50");
   await p.getByLabel("Đến (triệu").fill("10");
   await p.getByText("Mức tối thiểu", { exact: false }).waitFor();
