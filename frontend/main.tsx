@@ -54,6 +54,9 @@ function App() {
   const [feedback, setFeedback] = useState<Row[]>(() => get("comments", []));
   const [region, zone] = useState(""),
     [fee, budget] = useState("");
+  const [from, start] = useState(""),
+    [to, end] = useState(""),
+    [rating, rate] = useState("");
   const [m, M] = useState<string[]>(profile.m),
     [s, S] = useState<string[]>(profile.s);
   const isAdmin = page.startsWith("admin"),
@@ -134,6 +137,39 @@ function App() {
     go("admin");
     await auth.logout();
   };
+  const dateFilter = (
+    <div className="row">
+      <label>
+        Từ ngày
+        <input
+          type="date"
+          max={to || today()}
+          value={from}
+          onChange={(e) => start(e.target.value)}
+        />
+      </label>
+      <label>
+        Đến ngày
+        <input
+          type="date"
+          min={from}
+          max={today()}
+          value={to}
+          onChange={(e) => end(e.target.value)}
+        />
+      </label>
+    </div>
+  );
+  const period = feedback.filter(
+    (r) =>
+      (!from || r.day >= from) &&
+      (!to || r.day <= to) &&
+      Date.now() - Number(r.time) < 90 * 86400000,
+  );
+  const complete = (r: Row) =>
+    matched(db, r.id, "subjects").length && matched(db, r.id, "hobbies").length;
+  const majors = db.majors.filter(active),
+    missing = majors.filter((r) => !complete(r));
   function credentials(login: boolean) {
     return (
       <form
@@ -223,6 +259,7 @@ function App() {
           {credentials(true)}
         </div>
       );
+    const list = period.filter((r) => !rating || rating === r.rating);
     return (
       <div className="admin-shell">
         {" "}
@@ -230,6 +267,7 @@ function App() {
           {Object.entries({
             dashboard: ["Tổng quan"],
 
+            feedback: ["Phản hồi"],
             password: ["Mật khẩu"],
           }).map(([k, [name]]) => (
             <a
@@ -243,7 +281,71 @@ function App() {
           <button onClick={logout}>Đăng xuất</button>
         </nav>
         <div className="min-w-0">
-          {tab === "password" ? credentials(false) : <h1>Quản trị</h1>}
+          <small>Dữ liệu mẫu v{version}</small>
+          {!!missing.length && (
+            <p role="alert">
+              {msg[12]} {missing.map((r) => r.name).join(", ")}
+            </p>
+          )}
+          {tab === "password" ? (
+            credentials(false)
+          ) : tab === "feedback" ? (
+            <>
+              <h1>Phản hồi</h1>
+              {dateFilter}
+              <select
+                aria-label="Đánh giá"
+                value={rating}
+                onChange={(e) => rate(e.target.value)}
+              >
+                <option value="">Mọi đánh giá</option>
+                <option>Hữu ích</option>
+                <option>Chưa hữu ích</option>
+              </select>
+              {list.length ? (
+                list.map((r) => (
+                  <article key={r.time}>
+                    <b>{r.rating}</b> ·{" "}
+                    {new Date(+r.time).toLocaleString("vi-VN")}
+                    <p>
+                      {r.note
+                        ? "Đã ẩn góp ý để bảo vệ thông tin cá nhân"
+                        : "Không có góp ý"}
+                    </p>
+                  </article>
+                ))
+              ) : (
+                <p>{msg[13]}</p>
+              )}
+            </>
+          ) : (
+            <>
+              <h1>Tổng quan</h1>
+              {dateFilter}
+              <div className="grid">
+                {Object.entries({
+                  "Ngành hoạt động": majors.length,
+                  "Trường hoạt động": db.schools.filter(active).length,
+                  "Đủ ánh xạ": majors.length - missing.length,
+                  "Thiếu ánh xạ": missing.length,
+                  "Phản hồi": period.length,
+                  "Tỷ lệ hữu ích": period.length
+                    ? (
+                        (100 *
+                          period.filter((r) => r.rating === "Hữu ích").length) /
+                        period.length
+                      ).toFixed(1) + "%"
+                    : "Chưa có dữ liệu",
+                }).map(([label, n]) => (
+                  <article key={label}>
+                    {label}
+                    <h2>{n}</h2>
+                  </article>
+                ))}
+              </div>
+              {!period.length && msg[13]}
+            </>
+          )}
         </div>
       </div>
     );
