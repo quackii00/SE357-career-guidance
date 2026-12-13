@@ -7,7 +7,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("dialog", (d) => d.accept());
-  const click = (t) => p.getByText(t, { exact: true }).first().click();
+  const click = (t) => p.getByText(t, { exact: true }).filter({visible:true}).first().click();
   const shot = async (name) => {
     await p.waitForTimeout(250);
     await p.screenshot({ path: "./review/" + name + ".png", fullPage: true });
@@ -65,8 +65,34 @@ try {
   await p.fill("[name=email]", "admin@example.test");
   await p.fill("[name=pwd]", "LaBanDemo2026!");
   await click("Đăng nhập");
-  await p.getByText("Tổng quan").first().waitFor();
+  await p.getByRole("heading",{name:"Tổng quan"}).waitFor();
   await fit("04-admin");
+  for (const [width, height] of [
+    [1366, 768],
+    [1024, 720],
+    [768, 900],
+    [360, 800],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => window.scrollTo(0, 0));
+    const rect = await p.locator(".response-body").boundingBox();
+    console.log(width, rect.y + rect.height);
+    await p.screenshot({
+      path: "review/admin-" + width + ".png",
+      fullPage: true,
+    });
+    assert(rect.y + rect.height <= height, "dashboard below fold at " + width);
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.getByLabel("Đến ngày").fill("2020-01-01");
+  assert.equal(await p.locator(".vote-total b").textContent(), "0");
+  await click("Đặt lại");
+  assert.equal(await p.locator(".vote-total b").textContent(), "1");
   await click("Ngành học");
   await p.locator("table").waitFor();
   await fit("05-catalog");
