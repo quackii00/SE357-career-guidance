@@ -49,6 +49,7 @@ function App() {
   const [admin, setAdmin] = useState(""),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
+  const [feedback, setFeedback] = useState<Row[]>(() => get("comments", []));
   const [region, zone] = useState(""),
     [fee, budget] = useState("");
   const [m, M] = useState<string[]>(profile.m),
@@ -245,6 +246,46 @@ function App() {
               </details>
             </article>
           ))}
+          {profile.sent ? (
+            <p>{msg[6]}</p>
+          ) : (
+            <form
+              className="card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (get("profile", blank).sent) return say(msg[8]);
+                const data = new FormData(e.currentTarget),
+                  items = [
+                    {
+                      day: today(),
+                      time: String(Date.now()),
+                      rating: String(data.get("rating")),
+                      note: data.get("note") ? "hidden" : "",
+                    },
+                    ...feedback,
+                  ];
+                put("comments", items);
+                setFeedback(items);
+                save({ ...profile, sent: true });
+              }}
+            >
+              <h2>Gợi ý có giúp ích cho bạn?</h2>
+              <label>
+                Đánh giá
+                <select name="rating" required>
+                  <option value="">Chọn đánh giá</option>
+                  <option>Hữu ích</option>
+                  <option>Chưa hữu ích</option>
+                </select>
+              </label>
+              <label>
+                Góp ý tùy chọn · Không nhập thông tin cá nhân
+                <textarea name="note" maxLength={500} />
+              </label>
+              <p>{msg[8]} Bản demo chỉ lưu đánh giá và ẩn nội dung góp ý.</p>
+              <button>Gửi phản hồi</button>
+            </form>
+          )}
         </>
       );
     }
