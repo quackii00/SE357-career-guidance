@@ -1,0 +1,3 @@
+insert into public.region(name) values ('Miền Bắc'),('Miền Trung'),('Miền Nam');
+insert into public.subject(code,name) values ('TOAN','Toán'),('VAN','Ngữ văn'),('ANH','Tiếng Anh'),('LY','Vật lí'),('HOA','Hóa học'),('SINH','Sinh học'),('SU','Lịch sử'),('DIA','Địa lí'),('TIN','Tin học'),('GDKTPL','Giáo dục kinh tế và pháp luật'),('CN','Công nghệ');
+insert into public.interest(code,name) values ('TECH','Công nghệ'),('BUSINESS','Kinh doanh'),('ART','Sáng tạo nghệ thuật'),('HEALTH','Chăm sóc sức khỏe'),('SCIENCE','Nghiên cứu khoa học'),('EDUCATION','Giáo dục'),('SOCIAL','Hoạt động xã hội'),('LANGUAGE','Ngôn ngữ'),('ENVIRONMENT','Môi trường'),('ENGINEERING','Kỹ thuật');
