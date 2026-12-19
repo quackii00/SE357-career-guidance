@@ -64,3 +64,5 @@ npm run dev -- --host 127.0.0.1 --port 5190 --strictPort
 - Chạy kiểm thử E2E trên Microsoft Edge (khi Vite đang chạy cổng `5190`): `npm run test:e2e`
 
 Chi tiết đối chiếu chức năng và cấu hình Supabase xem tại [frontend/README.md](frontend/README.md).
+
+Đặc tả endpoint, request/response, quyền truy cập và mã lỗi xem tại [API Contract](supabase/API_CONTRACT.md).
