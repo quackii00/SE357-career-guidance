@@ -7,6 +7,12 @@ Hệ thống tư vấn chọn ngành Đại học cho học sinh THPT — Đồ 
 ```text
 SE357-career-guidance/
 ├── README.md
+├── supabase/
+│   ├── migrations/                    # Schema, quyền và ràng buộc PostgreSQL
+│   ├── seed.sql                       # Dữ liệu minh họa local
+│   ├── scripts/                       # Công cụ cấp Admin qua Auth
+│   ├── tests/                         # Kiểm thử database độc lập
+│   └── README.md                      # Cấu hình, dựng lại và kiểm thử DB
 └── frontend/
     ├── .env.example
     ├── .gitignore
@@ -66,3 +72,5 @@ npm run dev -- --host 127.0.0.1 --port 5190 --strictPort
 Chi tiết đối chiếu chức năng và cấu hình Supabase xem tại [frontend/README.md](frontend/README.md).
 
 Đặc tả endpoint, request/response, quyền truy cập và mã lỗi xem tại [API Contract](supabase/API_CONTRACT.md).
+
+Hướng dẫn dựng lại database, seed, cấp Admin và kiểm thử xem tại [supabase/README.md](supabase/README.md).
