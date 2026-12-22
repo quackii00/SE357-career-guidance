@@ -33,7 +33,7 @@ export function PasswordForm({
   const { pwd, next, repeat } = values;
   const matches = !!repeat && next === repeat;
   const checks = [
-    { text: "Ít nhất 12 ký tự", ok: next.length >= 12 },
+    { text: "Ít nhất 12 ký tự", ok: [...next].length >= 12 },
     { text: "Khác mật khẩu hiện tại", ok: !!pwd && !!next && pwd !== next },
     { text: "Hai lần nhập mật khẩu mới trùng khớp", ok: matches },
   ];
@@ -41,7 +41,7 @@ export function PasswordForm({
     pwd: pwd ? "" : "Nhập mật khẩu hiện tại.",
     next: !next
       ? "Nhập mật khẩu mới."
-      : next.length < 12
+      : [...next].length < 12
         ? "Cần ít nhất 12 ký tự."
         : pwd === next
           ? "Chọn mật khẩu khác mật khẩu hiện tại."

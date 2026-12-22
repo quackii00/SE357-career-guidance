@@ -59,7 +59,7 @@ const gateway = createServer((incoming, outgoing) => {
   const upstream = httpRequest({
     host: '127.0.0.1', port, method: incoming.method,
     path: incoming.url.replace(isAuth ? /^\/auth\/v1/ : /^\/rest\/v1/, ''),
-    headers: incoming.headers,
+    headers: { ...incoming.headers, 'x-forwarded-for': incoming.socket.remoteAddress },
   }, response => {
     outgoing.writeHead(response.statusCode, response.headers);
     response.pipe(outgoing);
@@ -109,6 +109,8 @@ try {
     GOTRUE_JWT_EXP: '3600', GOTRUE_JWT_AUD: 'authenticated',
     GOTRUE_JWT_ADMIN_ROLES: 'service_role', GOTRUE_JWT_DEFAULT_GROUP_NAME: 'authenticated',
     GOTRUE_PASSWORD_MIN_LENGTH: '12',
+    GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD: 'true',
+    GOTRUE_RATE_LIMIT_HEADER: 'X-Forwarded-For',
   };
   await docker(['run', '--rm', '-d', '--network', network, '--name', auth,
     '-p', '127.0.0.1::9999', ...Object.entries(authEnv).flatMap(([key, value]) => ['-e', `${key}=${value}`]), authImage]);
@@ -122,8 +124,10 @@ try {
     await sql(await readFile(new URL(migration, migrationDirectory), 'utf8'));
   }
   await sql(await readFile(new URL('../seed.sql', import.meta.url), 'utf8'));
-  const databaseOutput = await sql(await readFile(new URL('./database.test.sql', import.meta.url), 'utf8'));
-  assert(!/^not ok\b/m.test(databaseOutput), databaseOutput);
+  for (const test of (await readdir(new URL('./', import.meta.url))).filter(name => name.endsWith('.test.sql')).sort()) {
+    const databaseOutput = await sql(await readFile(new URL(test, import.meta.url), 'utf8'));
+    assert(!/^not ok\b/m.test(databaseOutput), databaseOutput);
+  }
   console.log('Database pgTAP passed against the real Auth schema.');
 
   const rest = `${prefix}-rest`;

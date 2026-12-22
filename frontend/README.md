@@ -56,6 +56,12 @@ frontend/
 
 Chạy `npm test` (hoặc `node --test tests/ranking.test.mjs`) để kiểm tra xếp hạng và bộ lọc. Khi Vite đang chạy ở cổng 5190 trong chế độ mẫu, mở terminal thứ hai trong frontend rồi chạy `npm run test:e2e` (hoặc `node tests/check.mjs`). Bài kiểm thử dùng Microsoft Edge, tạo phiên riêng và lưu ảnh ở thư mục review.
 
-## Phần chờ tích hợp
+## Supabase Auth
 
-Task 27 và 31 cần xác nhận cách biểu diễn vai trò Admin, cấu trúc bảng, RPC, quyền RLS, thông báo lỗi và dữ liệu tuyển sinh. Cấu hình Supabase hiện chỉ kích hoạt Auth, giả định `app_metadata.role` bằng `admin`. Chỉ dùng tài khoản thử vì đổi mật khẩu sẽ tác động đến tài khoản thật. Các thao tác dữ liệu vẫn dùng dữ liệu mẫu. Cần kiểm tra giới hạn đăng nhập, thời hạn phiên và chính sách lưu phản hồi phía máy chủ trước khi triển khai.
+Đặt `VITE_SUPABASE_URL` và `VITE_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`. Chạy migration và cấp Admin theo [hướng dẫn database](../supabase/README.md) trước khi đăng nhập. Không đưa secret/service_role key vào biến `VITE_`.
+
+Đăng nhập dùng Supabase Auth, sau đó gọi `get_admin_context` để xác nhận quyền và phiên phía server. Quyền lấy từ `admin_account`, không lấy từ user/app metadata. Khi tải lại trang, đổi token hoặc quay lại cửa sổ, client xác nhận lại quyền; trong lúc trang mở, quyền được kiểm tra lại mỗi phút. Mọi thao tác API quản trị vẫn chịu kiểm tra quyền phía database.
+
+Đổi mật khẩu gửi `current_password` và mật khẩu mới tới Auth. Phía server bắt buộc mật khẩu hiện tại, chính sách tối thiểu 12 ký tự và vô hiệu quyền Admin của tất cả phiên cũ khi mật khẩu thay đổi. Client yêu cầu global sign-out và đăng nhập lại; lỗi đăng xuất được hiển thị riêng nếu mật khẩu đã đổi. Mật khẩu không lưu trong Session Storage ở chế độ Supabase.
+
+Các thao tác nghiệp vụ danh mục, tư vấn và thống kê hiện vẫn dùng dữ liệu mẫu; cần tích hợp Data API/RPC theo [API Contract](../supabase/API_CONTRACT.md). Timer khóa 30 phút chỉ áp dụng cho chế độ demo; phiên Supabase tuân theo Auth và helper server.

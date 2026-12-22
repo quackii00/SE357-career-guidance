@@ -143,14 +143,26 @@ export function rank(
 export function createAuth(clientOverride: typeof client) {
   const client = clientOverride;
   return {
+    async current(): Promise<string | null> {
+      if (!client) return null;
+      const { data, error } = await client.rpc("get_admin_context");
+      if (error) return null;
+      if (
+        data?.is_admin !== true ||
+        typeof data.user_id !== "string" ||
+        typeof data.email !== "string"
+      )
+        return null;
+      return data.email;
+    },
     async login(email: string, password: string) {
       if (client) {
-        const { data, error } = await client.auth.signInWithPassword({
+        const { error } = await client.auth.signInWithPassword({
           email,
           password,
         });
         if (error) return false;
-        if (data.user?.app_metadata.role !== "admin") {
+        if (!(await this.current())) {
           await this.logout();
           return false;
         }
@@ -163,15 +175,23 @@ export function createAuth(clientOverride: typeof client) {
       );
     },
     async change(email: string, old: string, next: string) {
+      if (!old || [...next].length < 12 || old === next) return false;
+      if (client) {
+        if (!(await this.current())) return false;
+        return !(
+          await client.auth.updateUser({
+            password: next,
+            current_password: old,
+          })
+        ).error;
+      }
       if (!(await this.login(email, old))) return false;
-      if (client)
-        return !(await client.auth.updateUser({ password: next })).error;
       sessionStorage.demoHash = await digest(next);
       return true;
     },
     async logout() {
       if (!client) return;
-      const { error } = await client.auth.signOut();
+      const { error } = await client.auth.signOut({ scope: "global" });
       if (error) throw error;
     },
   };
