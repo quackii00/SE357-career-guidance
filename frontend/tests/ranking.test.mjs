@@ -6,8 +6,9 @@ const server = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
 });
-const { rank, seed, programKey, createAuth } =
-  await server.ssrLoadModule("/src/services/service.ts");
+const { rank, seed, programKey, createAuth } = await server.ssrLoadModule(
+  "/src/services/service.ts",
+);
 await server.close();
 
 test("BR-02 to BR-10: ties, threshold, exact percentages and top five", () => {
@@ -105,16 +106,93 @@ test("UC-20: incorrect current password does not revoke an existing admin sessio
   let calls = 0;
   const api = createAuth({
     auth: {
-      signInWithPassword: async () => ({ error: new Error("incorrect") }),
+      updateUser: async () => ({ error: new Error("incorrect") }),
       signOut: async () => {
         calls++;
         return { error: null };
       },
     },
+    rpc: async () => ({
+      data: {
+        user_id: "admin-id",
+        is_admin: true,
+        email: "admin@example.test",
+      },
+      error: null,
+    }),
   });
   assert.equal(
-    await api.change("admin@example.test", "bad", "newPassword!"),
+    await api.change("admin@example.test", "bad", "newPassword2026!"),
     false,
   );
   assert.equal(calls, 0);
+});
+
+test("UC-10: server context grants Admin without a metadata role", async () => {
+  const api = createAuth({
+    auth: { signInWithPassword: async () => ({ error: null }) },
+    rpc: async (name) => {
+      assert.equal(name, "get_admin_context");
+      return {
+        data: {
+          user_id: "admin-id",
+          email: "admin@example.test",
+          is_admin: true,
+        },
+        error: null,
+      };
+    },
+  });
+  assert.equal(await api.login("admin@example.test", "test-password"), true);
+  assert.equal(await api.current(), "admin@example.test");
+});
+
+test("UC-10: denied server context signs out even with a metadata role", async () => {
+  let scope;
+  const api = createAuth({
+    auth: {
+      signInWithPassword: async () => ({
+        error: null,
+        data: { user: { app_metadata: { role: "admin" } } },
+      }),
+      signOut: async (options) => {
+        scope = options.scope;
+        return { error: null };
+      },
+    },
+    rpc: async () => ({ data: null, error: { code: "42501" } }),
+  });
+  assert.equal(await api.login("admin@example.test", "test-password"), false);
+  assert.equal(scope, "global");
+});
+
+test("UC-20: sends current password without creating a new login session", async () => {
+  let submitted;
+  const api = createAuth({
+    auth: {
+      signInWithPassword: async () => {
+        throw new Error("Must not re-login to change password");
+      },
+      updateUser: async (value) => {
+        submitted = value;
+        return { error: null };
+      },
+    },
+    rpc: async () => ({
+      data: {
+        user_id: "admin-id",
+        is_admin: true,
+        email: "admin@example.test",
+      },
+      error: null,
+    }),
+  });
+  assert.equal(
+    await api.change("admin@example.test", "old-password", "newPassword2026!"),
+    true,
+  );
+  assert.deepEqual(submitted, {
+    password: "newPassword2026!",
+    current_password: "old-password",
+  });
 });

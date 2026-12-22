@@ -322,6 +322,7 @@ Endpoint: `POST /rpc/get_admin_context`, request `{}`. Signature: `public.get_ad
 ```json
 {
   "user_id": "77777777-7777-4777-8777-777777777777",
+  "email": "admin@example.test",
   "is_admin": true,
   "server_time": "2026-12-19T08:00:00Z"
 }
@@ -357,7 +358,7 @@ if (revoked.error) {
 
 HTTP đổi mật khẩu: `PUT /auth/v1/user`, JWT của chính user, JSON `{password,current_password}`. Auth phải bật **Require current password** để bỏ trường hoặc gửi sai mật khẩu hiện tại vẫn bị từ chối trực tiếp ở API. Chỉ gọi `signInWithPassword` ở Client rồi `updateUser({password})` không đủ bảo đảm điều kiện này.
 
-Hậu điều kiện: mật khẩu mới hiệu lực, mọi phiên cũ mất quyền quản trị, yêu cầu đăng nhập lại. Hai call Auth không phải một transaction: nếu đổi thành công nhưng thu hồi lỗi, Client phân biệt **đã đổi mật khẩu / chưa xác nhận thu hồi**, khóa UI và xử lý lại; không retry đổi mật khẩu cũ một cách mù quáng. Việc kiểm tra mật khẩu hiện tại và thu hồi phiên phải được bảo đảm phía server, kể cả khi request bỏ qua giao diện.
+Hậu điều kiện: mật khẩu mới hiệu lực, mọi phiên cũ mất quyền quản trị, yêu cầu đăng nhập lại. Trigger phía database vô hiệu quyền Admin của tất cả phiên hiện có trong cùng giao dịch đổi mật khẩu; token refresh cho cùng phiên không khôi phục quyền. Client vẫn gọi global sign-out để thu hồi phiên Auth. Nếu bước này lỗi, Client phân biệt **đã đổi mật khẩu / chưa xác nhận đăng xuất Auth**, khóa UI và cho phép thử đăng xuất lại. Không retry đổi mật khẩu cũ sau khi thao tác đổi đã thành công.
 
 Giới hạn thử sai, thời gian khóa và thời hạn phiên tuân theo cấu hình Auth. Request bị giới hạn trả 429.
 

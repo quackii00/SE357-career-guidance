@@ -143,3 +143,13 @@ where jobid = (
 order by start_time desc
 limit 10;
 ```
+
+## Auth và phiên Admin
+
+Hosted Auth và local cần tắt signup, đặt mật khẩu tối thiểu 12 ký tự, bật Require current password và refresh token rotation. Access token có thời hạn 3600 giây; giới hạn đăng nhập/đăng ký được cấu hình 30 request mỗi 5 phút theo IP. Giới hạn từ chối request bằng HTTP 429, không tự tạo khóa tài khoản vĩnh viễn. Cấu hình local nằm trong `config.jsonc`; cấu hình hosted được quản lý riêng, không đẩy URL redirect local sang hosted.
+
+`get_admin_context()` chỉ cho phép phiên Auth hợp lệ của tài khoản Admin đang hoạt động. Response gồm `user_id`, `email`, `is_admin` và `server_time`; không trả token hoặc mã phiên. User/app metadata không cấp quyền.
+
+Migration Auth thêm bảng private theo dõi các phiên Admin bị vô hiệu. Khi mật khẩu thay đổi hoặc tài khoản bị ngừng, trigger ghi nhận tất cả phiên hiện có trong cùng giao dịch. Helper `is_admin` kiểm tra danh sách này trên mọi policy/RPC quản trị. Refresh token cho cùng phiên không khôi phục quyền; phải đăng nhập lại. Khi Auth xóa phiên, bản ghi private tương ứng tự dọn qua FK. Bật lại tài khoản không hồi sinh các phiên đã bị vô hiệu.
+
+Kiểm thử `npm run test:auth:isolated` bao gồm thiếu/sai mật khẩu hiện tại, mật khẩu quá ngắn, hai phiên từ cùng Admin, quyền của token cũ trước khi client gọi sign-out, refresh token của phiên cũ, đăng nhập bằng mật khẩu mới và giới hạn request. Bộ SQL `admin-auth.test.sql` kiểm tra thêm ngừng/bật lại Admin và quyền đọc bảng private.

@@ -99,16 +99,44 @@ export function App() {
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", change);
+    let activeEffect = true;
+    let revision = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const verify = async () => {
+      const request = ++revision;
+      try {
+        const email = await auth.current();
+        if (activeEffect && request === revision) setAdmin(email || "");
+      } catch {
+        if (activeEffect && request === revision) setAdmin("");
+      }
+    };
     const sub = client?.auth.onAuthStateChange((event, session) => {
+      ++revision;
+      clearTimeout(timer);
       if (event === "SIGNED_OUT" || !session) setAdmin("");
+      else
+        timer = setTimeout(() => {
+          void verify();
+        }, 0);
     });
+    const recheck = () => {
+      if (client) void verify();
+    };
+    const interval = client ? setInterval(recheck, 60000) : undefined;
+    window.addEventListener("focus", recheck);
     return () => {
+      activeEffect = false;
+      ++revision;
+      clearTimeout(timer);
+      clearInterval(interval);
+      window.removeEventListener("focus", recheck);
       window.removeEventListener("hashchange", change);
       sub?.data.subscription.unsubscribe();
     };
   }, []);
   useEffect(() => {
-    if (admin) {
+    if (admin && !client) {
       const id = setTimeout(() => {
         setAdmin("");
         say(msg[10]);

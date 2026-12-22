@@ -81,10 +81,12 @@ try {
   await sql(seed);
   assert.deepEqual(JSON.parse(await sql(snapshotQuery)), first, 'Seed must be idempotent, including version');
   console.log('Seed: 20 demo majors, 3 universities, 20 programs; second run made no changes.');
-  const output = await sql(await readFile(new URL('./database.test.sql', import.meta.url), 'utf8'));
-  process.stdout.write(output);
-  assert(!/^not ok\b/m.test(output), 'Database test assertion failed');
-  assert(/^1\.\.\d+/m.test(output), 'Missing pgTAP test plan');
+  for (const test of (await readdir(new URL('./', import.meta.url))).filter(name => name.endsWith('.test.sql')).sort()) {
+    const output = await sql(await readFile(new URL(test, import.meta.url), 'utf8'));
+    process.stdout.write(output);
+    assert(!/^not ok\b/m.test(output), `${test}: database assertion failed`);
+    assert(/^1\.\.\d+/m.test(output), `${test}: missing pgTAP plan`);
+  }
   const beforeRace = Number((await sql('select max(version) from public.dataset_version;')).trim());
   const concurrentInsert = code => sql(`begin;
     insert into public.major(code,name,description,careers,source_url,checked_at)

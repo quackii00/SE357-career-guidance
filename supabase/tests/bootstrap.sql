@@ -7,7 +7,7 @@ create schema auth;
 create schema extensions;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
 
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, encrypted_password text);
 create table auth.sessions (
   id uuid primary key,
   user_id uuid not null references auth.users(id),
