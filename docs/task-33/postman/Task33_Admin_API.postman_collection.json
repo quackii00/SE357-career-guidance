@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "SE357 Task 33 - Admin Data API & RPC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Admin Data API, CRUD, save_program, list_feedback, and get_dashboard tests for Task 33."
+  },
+  "item": [
+    {
+      "name": "1. Auth - Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Has access_token', () => pm.expect(json.access_token).to.be.a('string'));",
+              "pm.environment.set('ADMIN_ACCESS_TOKEN', json.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{ADMIN_EMAIL}}\",\"password\":\"{{ADMIN_PASSWORD}}\"}"
+        },
+        "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=password"
+      }
+    },
+    {
+      "name": "2. Auth - get_admin_context",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('is_admin is true', () => pm.expect(json.is_admin).to.eql(true));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ADMIN_ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_admin_context"
+      }
+    },
+    {
+      "name": "3. Catalog - List Majors",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ADMIN_ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/major?select=id,code,name,is_active&order=code.asc,id.asc&limit=50&offset=0"
+      }
+    },
+    {
+      "name": "4. RPC - get_dashboard",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Has dataset_version, catalog, feedback', () => {",
+              "  pm.expect(json).to.have.property('dataset_version');",
+              "  pm.expect(json).to.have.property('catalog');",
+              "  pm.expect(json).to.have.property('feedback');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ADMIN_ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"p_from\":null,\"p_to\":null}" },
+        "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_dashboard"
+      }
+    },
+    {
+      "name": "5. RPC - list_feedback (is_helpful=false)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const arr = pm.response.json();",
+              "pm.test('No session_id exposed', () => arr.forEach(r => pm.expect(r).to.not.have.property('session_id')));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ADMIN_ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Prefer", "value": "count=exact" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"p_from\":null,\"p_to\":null,\"p_is_helpful\":false}" },
+        "url": "{{SUPABASE_URL}}/rest/v1/rpc/list_feedback?order=created_at.desc,feedback_id.desc&limit=50&offset=0"
+      }
+    },
+    {
+      "name": "6. Negative - Anon get_dashboard Forbidden",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 401 or 403', () => pm.expect([401, 403]).to.include(pm.response.code));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"p_from\":null,\"p_to\":null}" },
+        "url": "{{SUPABASE_URL}}/rest/v1/rpc/get_dashboard"
+      }
+    }
+  ]
+}
